@@ -22,7 +22,7 @@ Manual quotation conversion links an existing invoice without changing its items
       Honor explicit allocations first. Apply remaining credits to undated opening then oldest invoices for report purposes only.
       Show 0–30, 31–60, 61–90, and 91+ days, undated opening, credit balance, and draft reservations.
       Print once after all statement movements. Buckets less credit balance must equal closing balance.
-- [ ] Release audit: fix the existing quotation E2E fixture. Test two tenants, two companies, two years, persistence, and complete printing.
+- [ ] Release audit: prove two-tenant database and browser isolation, persistence across restart, and complete browser printing. The quotation fixture cleanup issue is fixed; broader release evidence remains pending.
 
 ## Migration gate
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased - 2026-10-05
+
+- Add authenticated live MCP connection and verification commands for CXApp.
+- Configure developer governance with server-only CXAPP_MCP variables and no local fallback.
+- Verify requesting app context and add connector regression tests.
+- Record the distinction between live connectivity and missing deployed CXApp repository metadata.
+- Verification: two connector tests and authenticated live instruction retrieval passed.
+- Database changes: none. Original work was uncommitted; preserved and published in the 2026-11-19 source synchronization.
+
 ## Version State
 
 Current version: 1.0.82
@@ -21,6 +30,21 @@ Records schema, migration, seed, tenant provisioning, and data compatibility cha
 Records UI, API, service logic, tooling, packaging, and documentation changes.
 
 ## v-1.0.82
+
+### [v 1.0.82] 2026-11-19 - Synchronize local and VPS source
+
+#### Database Changes
+
+- None. No migration, restore, seed, queue operation, or container deployment is part of this synchronization.
+
+#### App Codebase Changes
+
+- Align the local workspace and /home/cxapp tracked source with the live 1.0.82 release and its follow-up documentation.
+- Preserve and publish pending MCP governance, mail parser compatibility, dependency and documentation updates.
+- Preserve server-only PostgreSQL setup and private runtime files in place and in protected recovery archives.
+- Consolidate VPS source under /home/cxapp; archive /home/cxapp-releases before removal. Running containers retain their existing images and historical Compose labels.
+- See docs/source-sync-2026-11-19.md for scope, recovery locations and verification.
+
 
 ### [v 1.0.82] 2026-11-13 7:20 pm - Repair live report queue workers and isolate BullMQ delivery
 

@@ -4,6 +4,14 @@ Software makes simple.
 
 ## Working Repository
 
+Run `npm run mcp:connect` before repository work to retrieve authenticated live governance.
+The endpoint is `https://mcp.codexsun.com/mcp`. Configure the `CXAPP_MCP_*` values from `.env.example` in ignored `.env`.
+Keep the secret outside frontend code and Git. Connection failures stop repository work. There is no offline fallback.
+`npm run mcp:verify` verifies the same live contract. Run `node --test tools/mcp/connect.test.mjs` for connector tests.
+The current live response provides advisory instructions but no CXApp repository inventory.
+Do not treat successful authentication as proof of registered versions or repository metadata.
+
+
 This CODEXSUN CXApp project is owned and developed from:
 
 ```text

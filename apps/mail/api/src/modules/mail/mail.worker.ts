@@ -1,3 +1,4 @@
+import { Readable } from "node:stream";
 import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
 import Pop3Command from "node-pop3";
@@ -249,7 +250,11 @@ async function syncPop3(
     for (const [messageNumberValue, uid] of entries.slice(-50)) {
       const messageNumber = Number(messageNumberValue);
       if (!Number.isInteger(messageNumber) || messageNumber <= 0 || !uid) continue;
-      const parsed = await simpleParser(await client.RETR(messageNumber));
+      const source = await client.RETR(messageNumber);
+      if (typeof source !== "string" && !(source instanceof Readable)) {
+        throw new Error("POP3 message source must be text or a readable stream.");
+      }
+      const parsed = await simpleParser(source);
       if (await importParsedMessage(context, repository, parsed, `pop3-${uid}`)) imported += 1;
     }
   } finally {

@@ -125,9 +125,21 @@ Billing owns billing-related business modules.
 - `apps/billing/api`: Fastify plugin package registered by Platform API.
 - `apps/billing/web`: React module package bundled by Platform Web.
 
-Current Billing module:
+Current Billing modules:
 
+- `quotation` — create, review, and print quotations. Convert eligible quotations into Sales invoices, or link an existing invoice without changing its items or amounts.
 - `sales`
+- `purchase`
+- `export-sales`
+- `receipt`
+- `payment`
+- `settings` and document settings
+- `dashboard`
+- `reports` — customer and supplier statements/summaries, stock statement, and GST statement
+
+Quotation has its own Billing API and web modules under `apps/billing`.
+Platform registers its tenant-protected API and loads its workspace through Billing's public export.
+Billing owns its storage, numbering, lifecycle, conversion, printing, and invoice-linking rules.
 
 ### Accounts
 

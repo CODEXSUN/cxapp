@@ -8,6 +8,14 @@ If older planning text conflicts with this guide, `assist/governance/rules.md`, 
 
 ## Required Reading
 
+Run `npm run mcp:connect` from the repository root before repository work.
+Retrieve shared rules only from `https://mcp.codexsun.com/mcp` with authenticated app context.
+Stop and report connection failures. Do not use local Assist documents or saved responses as a shared-rule fallback.
+Assist documents describe CXApp-specific ownership and operations. They do not replace live shared governance.
+The connection is advisory. Instruction retrieval does not authorize changes, releases, or deployments.
+Configure `CXAPP_MCP_SERVER_URL`, `CXAPP_MCP_SERVER_SECRET`, `CXAPP_MCP_APP_ID`, and `CXAPP_MCP_APP_USER` in ignored `.env`.
+Never expose the secret to frontend code, Git, or logs.
+
 For every code change, read:
 
 1. `assist/AGENT-GUIDE.md`
