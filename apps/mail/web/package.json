@@ -1,6 +1,6 @@
 {
   "name": "@cxapp/mail-web",
-  "version": "1.0.84",
+  "version": "1.0.85",
   "private": true,
   "type": "module",
   "exports": {
@@ -13,7 +13,7 @@
     "lint": "eslint src --ext .ts,.tsx"
   },
   "dependencies": {
-    "@cxapp/ui": "^1.0.84",
+    "@cxapp/ui": "^1.0.85",
     "@tanstack/react-query": "^5.108.4",
     "html2canvas-pro": "^2.6.4",
     "jspdf": "^4.2.1",

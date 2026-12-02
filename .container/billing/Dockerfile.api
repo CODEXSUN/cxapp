@@ -78,9 +78,11 @@ RUN sed -i 's#\./src/index\.ts#./dist/index.js#g; s#\./src/modules/mail/index\.t
       /app/apps/mail/api/package.json \
       /app/apps/devkit/api/package.json \
       /app/apps/accounts/api/package.json \
-  && chmod +x /usr/local/bin/cxapp-api-entrypoint
+  && chmod -R a+rX /app/packages/framework /app/apps/*/api /app/dist \
+  && chmod 0755 /usr/local/bin/cxapp-api-entrypoint
 ENV NODE_ENV=production
 USER node
+RUN node -e "require.resolve('@cxapp/framework')"
 EXPOSE ${PLATFORM_API_PORT}
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=10 \
   CMD node -e "fetch('http://127.0.0.1:'+process.env.PLATFORM_API_PORT+'/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"

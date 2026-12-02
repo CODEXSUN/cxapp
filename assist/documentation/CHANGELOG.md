@@ -11,11 +11,11 @@
 
 ## Version State
 
-Current version: 1.0.84
+Current version: 1.0.85
 
-Release tag: v-1.0.84
+Release tag: v-1.0.85
 
-Changelog label: v 1.0.84
+Changelog label: v 1.0.85
 
 This changelog starts fresh from the cleaned CODEXSUN foundation. Earlier copied application history was intentionally removed because it did not represent the current workspace.
 
@@ -28,6 +28,18 @@ Records schema, migration, seed, tenant provisioning, and data compatibility cha
 #### App Codebase Changes
 
 Records UI, API, service logic, tooling, packaging, and documentation changes.
+
+## v-1.0.85
+
+### [v 1.0.85] 2026-12-02 7:54 pm - Make runtime package manifests and web assets readable in release images
+
+#### Database Changes
+
+- Database update: No (manual).
+
+#### App Codebase Changes
+
+- The API image sets read and directory traversal permissions on runtime application files and checks framework resolution as the Node runtime user. Both web images make published assets readable even when the source checkout has restrictive file modes.
 
 ## v-1.0.84
 
