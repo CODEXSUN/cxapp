@@ -49,7 +49,7 @@ export class ProductService {
         "product category",
         (id: number) => this.repository.hasActiveProductCategory(id)
       ],
-      [input.hsnCodeId, "HSN code", (id: number) => this.repository.hasActiveHsnCode(id)],
+      [input.hsnCodeId, "HSN code / SAC code", (id: number) => this.repository.hasActiveHsnCode(id)],
       [input.unitId, "unit", (id: number) => this.repository.hasActiveUnit(id)],
       [input.taxId, "GST tax", (id: number) => this.repository.hasActiveTax(id)]
     ] as const;

@@ -9,6 +9,9 @@ const ROOT = resolve(import.meta.dirname, "..");
 const CHANGELOG_FILE = join("assist", "documentation", "CHANGELOG.md");
 const WINDOWS_TAURI_CONFIG = join("apps", "platform", "windows", "src-tauri", "tauri.conf.json");
 const WINDOWS_CARGO_MANIFEST = join("apps", "platform", "windows", "src-tauri", "Cargo.toml");
+export const WINDOWS_CARGO_LOCK = join("apps", "platform", "windows", "src-tauri", "Cargo.lock");
+export const WINDOWS_CARGO_LOCK_VERSION =
+  /(^\[\[package\]\]\r?\nname = "cxapp-windows"\r?\nversion = ")([^"]+)"/mu;
 
 export function bumpNextVersion(rootDir, title = "version update", options = {}) {
   const currentVersion = readRootVersion(rootDir);
@@ -55,6 +58,15 @@ function updateWindowsPackageManifests(rootDir, nextVersion) {
       `$1${nextVersion}$2`
     );
     writeFileSync(cargoFile, content, "utf8");
+  }
+
+  const cargoLock = resolve(rootDir, WINDOWS_CARGO_LOCK);
+  if (existsSync(cargoLock)) {
+    const content = readFileSync(cargoLock, "utf8").replace(
+      WINDOWS_CARGO_LOCK_VERSION,
+      (_match, prefix) => `${prefix}${nextVersion}"`
+    );
+    writeFileSync(cargoLock, content, "utf8");
   }
 }
 

@@ -1,5 +1,5 @@
 export type QuotationStatus = "draft" | "confirmed" | "cancelled";
-export type QuotationTaxType = "cgst-sgst" | "igst";
+export type QuotationTaxType = "cgst-sgst" | "igst" | "none";
 export type QuotationDecimalInput = string | number;
 
 export type QuotationContext = {
@@ -16,6 +16,7 @@ export type QuotationLineItemInput = {
   colourId: number | null;
   dcNo: string;
   description: string;
+  productTypeName?: string | undefined;
   hsnCode: string;
   hsnCodeId: number | null;
   poNo: string;
@@ -26,6 +27,7 @@ export type QuotationLineItemInput = {
   size: string;
   sizeId: number | null;
   taxId: number | null;
+  discount?: string;
   taxRate: QuotationDecimalInput;
   unit: string;
   unitId: number;
@@ -42,6 +44,7 @@ export type QuotationLineItem = Omit<QuotationLineItemInput, "quantity" | "rate"
   taxAmount: number;
   quantity: number;
   rate: number;
+  discount?: string;
   taxRate: number;
 };
 
@@ -82,6 +85,9 @@ export type Quotation = {
   lineNumber: number;
   notes: string;
   quotationNumber: string;
+  customJobNo?: string;
+  finalDiscount?: string;
+  finalDiscountAmount?: number;
   roundOff: number;
   salesLedger: string;
   shippingAddress: string;
@@ -115,6 +121,8 @@ export type QuotationSavePayload = {
   ledgerId: number | null;
   notes: string;
   quotationNumber: string;
+  customJobNo?: string;
+  finalDiscount?: string;
   roundOff?: QuotationDecimalInput;
   salesLedger: string;
   shippingAddress: string;
@@ -176,6 +184,7 @@ export function createEmptyQuotationItem(): QuotationLineItemInput {
     size: "",
     sizeId: null,
     taxId: null,
+    discount: "",
     taxRate: "18",
     unit: "Nos",
     unitId: 0

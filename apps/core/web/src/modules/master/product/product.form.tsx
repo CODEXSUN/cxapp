@@ -102,10 +102,10 @@ export function ProductForm({
               onCreate={async (name) => toNamedOption(await createLookup.productCategory(name))}
               onValueChange={(value) => field("productCategoryId", numberOrNull(value))}
             />
-            <WorkspaceFormField label="HSN code">
+            <WorkspaceFormField label="HSN code / SAC code">
               <WorkspaceLookup
                 createDialogClassName="sm:max-w-lg"
-                createLabel="Create HSN code"
+                createLabel="Create HSN code / SAC code"
                 createMode="popup"
                 loading={lookupsLoading}
                 options={lookups.hsnCodes.map((item) => ({
@@ -113,14 +113,14 @@ export function ProductForm({
                   label: item.code,
                   value: String(item.id)
                 }))}
-                placeholder="Search HSN code"
+                placeholder="Search HSN code / SAC code"
                 value={form.hsnCodeId ? String(form.hsnCodeId) : ""}
                 renderCreateForm={({ initialName, onCancel, onCreated }) => (
                   <ReferenceCreateForm
                     initialName={initialName}
-                    nameLabel="HSN code"
+                    nameLabel="HSN code / SAC code"
                     secondaryLabel="Description"
-                    title="Create HSN code"
+                    title="Create HSN code / SAC code"
                     onCancel={onCancel}
                     onCreate={async (code, description) => {
                       const created = await createLookup.hsnCode(code, description);

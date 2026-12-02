@@ -1,6 +1,6 @@
 {
   "name": "@cxapp/mail-api",
-  "version": "1.0.82",
+  "version": "1.0.84",
   "private": true,
   "type": "module",
   "exports": {
@@ -14,13 +14,13 @@
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
-    "@cxapp/framework": "^1.0.82",
-    "fastify": "^5.12.1",
-    "imapflow": "^1.7.1",
-    "kysely": "^0.29.5",
-    "mailparser": "^3.9.15",
-    "node-pop3": "^0.15.0",
-    "nodemailer": "^10.5.0",
-    "zod": "^4.4.3"
+    "@cxapp/framework": "^1.0.84",
+    "fastify": "^5.12.8",
+    "imapflow": "^2.12.2",
+    "kysely": "^0.29.9",
+    "mailparser": "^3.15.0",
+    "node-pop3": "^0.15.5",
+    "nodemailer": "^10.6.1",
+    "zod": "^4.6.7"
   }
 }

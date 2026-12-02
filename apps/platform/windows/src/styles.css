@@ -1,6 +1,6 @@
 :root {
-  color: #132724;
-  background: #f5faf9;
+  color: #1d1d1f;
+  background: #f5f5f7;
   font-family:
     Inter,
     ui-sans-serif,
@@ -23,10 +23,10 @@ body {
 }
 
 button {
-  border: 1px solid #72aaa2;
+  border: 1px solid #323236;
   border-radius: 7px;
-  background: #78b2aa;
-  color: #071d1a;
+  background: #323236;
+  color: #ffffff;
   cursor: pointer;
   font: inherit;
   font-weight: 700;
@@ -34,7 +34,7 @@ button {
 }
 
 button:hover {
-  background: #69a69d;
+  background: #424245;
 }
 
 .launcher-shell {
@@ -46,10 +46,10 @@ button:hover {
 
 .launcher-card {
   width: min(460px, 100%);
-  border: 1px solid #bdd8d4;
+  border: 1px solid #dedee3;
   border-radius: 12px;
   background: #ffffff;
-  box-shadow: 0 18px 48px rgb(18 49 44 / 12%);
+  box-shadow: 0 18px 48px rgb(29 29 31 / 12%);
   padding: 38px;
   text-align: center;
 }
@@ -60,15 +60,15 @@ button:hover {
   height: 52px;
   margin: 0 auto 12px;
   place-items: center;
-  border: 2px solid #274a45;
+  border: 2px solid #323236;
   border-radius: 12px;
-  color: #274a45;
+  color: #323236;
   font-weight: 800;
 }
 
 .eyebrow {
   margin: 0;
-  color: #44736c;
+  color: #6e6e73;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -82,7 +82,7 @@ h1 {
 .message {
   min-height: 42px;
   margin: 0 0 20px;
-  color: #506a66;
+  color: #6e6e73;
   line-height: 1.5;
 }
 
@@ -94,13 +94,13 @@ h1 {
 }
 
 .workspace-summary div {
-  border: 1px solid #dbe9e7;
+  border: 1px solid #dedee3;
   border-radius: 7px;
   padding: 10px 12px;
 }
 
 .workspace-summary dt {
-  color: #627b77;
+  color: #6e6e73;
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -121,7 +121,7 @@ h1 {
 .settings-panel label {
   display: grid;
   gap: 5px;
-  color: #506a66;
+  color: #6e6e73;
   font-size: 12px;
   font-weight: 700;
 }
@@ -129,10 +129,10 @@ h1 {
 .settings-panel input,
 .settings-panel select {
   width: 100%;
-  border: 1px solid #bdd8d4;
+  border: 1px solid #dedee3;
   border-radius: 7px;
   background: #ffffff;
-  color: #132724;
+  color: #1d1d1f;
   font: inherit;
   padding: 9px 10px;
 }
@@ -141,8 +141,8 @@ h1 {
   display: inline-block;
   width: 30px;
   height: 30px;
-  border: 3px solid #d8e9e6;
-  border-top-color: #4f9188;
+  border: 3px solid #dedee3;
+  border-top-color: #86868b;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }

@@ -52,6 +52,7 @@ export type SaleLineItemInput = {
 };
 
 export type SaleLineItem = SaleLineItemInput & {
+  productTypeName?: string;
   cgstAmount: number;
   id: string;
   igstAmount: number;

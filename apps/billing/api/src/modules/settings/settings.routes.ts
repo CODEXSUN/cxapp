@@ -51,10 +51,13 @@ const settingsSchema = z.object({
       receipt: z.string(),
       sales: z.string()
     }),
-    printLanguage: z.literal("english")
+    printLanguage: z.literal("english"),
+    quotationCustomJobNo: z.boolean().default(false)
   }),
   printing: z.object({
     addressMode: z.enum(["billing_only", "billing_and_shipping"]),
+    billToLabel: z.string().trim().max(80).default(""),
+    shipToLabel: z.string().trim().max(80).default(""),
     customTerms: z.string(),
     defaultTerms: z.string(),
     documentTerms: z.object({

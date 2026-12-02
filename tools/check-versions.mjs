@@ -3,7 +3,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { findWorkspacePackageFiles } from "./version-bump.mjs";
+import {
+  findWorkspacePackageFiles,
+  WINDOWS_CARGO_LOCK,
+  WINDOWS_CARGO_LOCK_VERSION
+} from "./version-bump.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const CHANGELOG_PATH = join(ROOT, "assist", "documentation", "CHANGELOG.md");
@@ -87,6 +91,16 @@ function checkVersions(rootDir) {
     if (packageVersion !== rootVersion) {
       failures.push(
         `Windows Cargo.toml version is ${packageVersion ?? "missing"}; expected ${rootVersion}.`
+      );
+    }
+  }
+
+  const cargoLock = join(rootDir, WINDOWS_CARGO_LOCK);
+  if (existsSync(cargoLock)) {
+    const packageVersion = readFileSync(cargoLock, "utf8").match(WINDOWS_CARGO_LOCK_VERSION)?.[2];
+    if (packageVersion !== rootVersion) {
+      failures.push(
+        `Windows Cargo.lock version is ${packageVersion ?? "missing"}; expected ${rootVersion}.`
       );
     }
   }

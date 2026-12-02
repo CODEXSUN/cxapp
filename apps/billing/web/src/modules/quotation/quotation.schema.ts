@@ -11,6 +11,7 @@ export const quotationLineSchema = z.object({
   colourId: z.number().int().positive().nullable(),
   dcNo: z.string(),
   description: z.string().trim(),
+  productTypeName: z.string().optional(),
   hsnCode: z.string(),
   hsnCodeId: z.number().int().positive().nullable(),
   poNo: z.string(),
@@ -25,6 +26,7 @@ export const quotationLineSchema = z.object({
   size: z.string(),
   sizeId: z.number().int().positive().nullable(),
   taxId: z.number().int().positive().nullable(),
+  discount: z.string().trim().max(32).regex(/^(?:[0-9]+(?:\.[0-9]{1,2})?%?)?$/, "Enter an amount or a percentage, such as 2000 or 20%.").optional(),
   taxRate: decimalInput.refine((value) => Number(value) >= 0, {
     message: "Tax cannot be negative."
   }),
@@ -49,12 +51,14 @@ export const quotationSchema = z.object({
   notes: z.string(),
   // Blank means "use the next configured number"; a value is a manual override.
   quotationNumber: z.string().trim().optional(),
+  customJobNo: z.string().max(20000).optional(),
+  finalDiscount: z.string().trim().max(32).regex(/^(?:[0-9]+(?:\.[0-9]{1,2})?%?)?$/, "Enter an amount or a percentage, such as 2000 or 20%.").optional(),
   roundOff: z.union([decimalInput, z.literal("")]).optional(),
   salesLedger: z.string(),
   shippingAddress: z.string(),
   shippingAddressId: z.number().int().positive("Select a persisted shipping address."),
   status: z.enum(["draft", "confirmed", "cancelled"]),
-  taxType: z.enum(["cgst-sgst", "igst"]),
+  taxType: z.enum(["cgst-sgst", "igst", "none"]),
   terms: z.string(),
   workOrderId: z.number().int().positive().nullable(),
   workOrderNo: z.string()

@@ -16530,7 +16530,7 @@
     "id": "module-hsn-codes",
     "key": "tenant.apps.billing.common.product.hsn-codes",
     "moduleType": "module",
-    "name": "HSN Codes",
+    "name": "HSN code / SAC code",
     "parentModuleId": "module-common-product",
     "routePath": "",
     "sortOrder": 50,

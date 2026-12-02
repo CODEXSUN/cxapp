@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@cxapp/ui/components/button";
 import { cn } from "@cxapp/ui/lib/utils";
+import { SummaryPrintActions, SummaryPrintSheet, useSummaryPrint } from "../../../shared/document/summary-print";
 import { WorkspacePage } from "@cxapp/ui/workspace/page";
 import { useCustomerSummary } from "./customer-summary.hooks";
 import { CustomerSummaryForm } from "./customer-summary.form";
@@ -13,6 +14,7 @@ export function CustomerSummaryWorkspace() {
   const [search, setSearch] = useState("");
   const query = useCustomerSummary();
   const summary = query.data;
+  const { printData, printReport } = useSummaryPrint();
   const filters = customerSummaryFiltersSchema.parse({ search });
   const entries = useMemo(
     () => filterCustomerSummary(summary?.items ?? [], filters.search),
@@ -21,16 +23,23 @@ export function CustomerSummaryWorkspace() {
   return (
     <WorkspacePage
       actions={
-        <Button
-          disabled={query.isFetching}
-          onClick={() => void query.refetch()}
-          type="button"
-          variant="outline"
-        >
-          <RefreshCw className={cn("size-4", query.isFetching && "animate-spin")} />
-          Refresh
-        </Button>
+        <>
+          <SummaryPrintActions
+            title="Customer Summary"
+            onPrint={summary && (() => printReport({ ...summary, entries, search: filters.search }))}
+          />
+          <Button
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+            type="button"
+            variant="outline"
+          >
+            <RefreshCw className={cn("size-4", query.isFetching && "animate-spin")} />
+            Refresh
+          </Button>
+        </>
       }
+      className="billing-document-print-page"
       description="One receivable outstanding balance per customer for the active financial year. Debit includes opening balance."
       technicalName="page.billing.reports.customer-summary"
       title="Customer Summary"
@@ -50,6 +59,9 @@ export function CustomerSummaryWorkspace() {
           <SummaryTotal label="Outstanding balance" strong value={summary?.totalBalance ?? 0} />
         </div>
         <CustomerSummaryList entries={entries} loading={query.isLoading} />
+        {printData && (
+          <SummaryPrintSheet party="Customer" report={printData} formatMoney={formatCustomerSummaryMoney} />
+        )}
       </main>
     </WorkspacePage>
   );

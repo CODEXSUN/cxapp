@@ -7,7 +7,10 @@ import {
 } from "../../database/billing-database.js";
 import { env } from "../../env.js";
 import { withBillingScope } from "../../auth/billing-scope.js";
+import { BillingSettingsService } from "../settings/index.js";
 import { QuotationService } from "./quotation.service.js";
+import { PurchaseService } from "../purchase/index.js";
+import { ExportSalesService } from "../export-sales/index.js";
 import { SalesService } from "../sales/index.js";
 import { ReceiptService, assertExportInvoiceUnallocated } from "../receipt/index.js";
 import { OpeningBalanceService, readOpeningBalanceOverrides } from "../opening-balance/index.js";
@@ -95,6 +98,7 @@ export async function runQuotationE2e() {
         taxType: "cgst-sgst" as const,
         terms: "Valid for 30 days",
         workOrderId: 1,
+        customJobNo: "Job 101\nJob 102",
         workOrderNo: "WO-1"
       };
 
@@ -108,6 +112,35 @@ export async function runQuotationE2e() {
       assert.equal(created.billingStateCode, "33");
       assert.equal((await service.list(databaseName)).length, 1);
       assert.equal((await service.get(databaseName, created.id))?.customerId, 1);
+
+      const settings = new BillingSettingsService();
+      const initial = await settings.getBillingSettings(databaseName, 1);
+      assert.equal(initial.customise.quotationCustomJobNo, false);
+      for (const useWorkOrder of [false, true]) {
+        for (const quotationCustomJobNo of [false, true]) {
+          const next = {
+            ...initial,
+            layout: { ...initial.layout, useWorkOrder },
+            customise: { ...initial.customise, quotationCustomJobNo }
+          };
+          await settings.saveBillingSettings(databaseName, 1, next);
+          const reloaded = await new BillingSettingsService().getBillingSettings(databaseName, 1);
+          assert.deepEqual(reloaded, next);
+          await service.update(databaseName, created.id, { ...payload, notes: "Edited quotation" });
+          const reopened = await service.get(databaseName, created.id);
+          assert.equal(reopened?.workOrderId, 1);
+          assert.equal(reopened?.workOrderNo, "WO-1");
+          assert.equal(reopened?.customJobNo, "Job 101\nJob 102");
+        }
+      }
+      await settings.saveBillingSettings(databaseName, 1, initial);
+      for (const search of ["WO-1", "Job 102"]) {
+        const page = await service.listPage(databaseName, {
+          customer: "all", dateFrom: "", dateTo: "", page: 1, pageSize: 10, search, status: "all"
+        });
+        assert.equal(page.total, 1);
+        assert.equal(page.items[0]?.id, created.id);
+      }
 
       await admin.query("UPDATE core_contacts SET gstin='29ABCDE1234F1Z5' WHERE id=1");
       await admin.query(
@@ -372,6 +405,58 @@ export async function runQuotationE2e() {
         (await service.list(databaseName)).some((item) => item.id === otherScopeQuotation.id),
         false
       );
+      const goods = payload.items[0]!;
+      const serviceLine = {
+        ...goods,
+        productId: 2,
+        productName: "E2E Service",
+        hsnCodeId: 2,
+        hsnCode: "9987"
+      };
+      const sales = new SalesService();
+      const exports = new ExportSalesService();
+      const purchases = new PurchaseService();
+      for (const [scenario, items] of Object.entries({
+        goods: [goods],
+        service: [serviceLine],
+        mixed: [serviceLine, goods]
+      })) {
+        const invoice = {
+          ...payload,
+          items,
+          invoiceNumber: "CLASS-" + scenario,
+          issuedOn: payload.date
+        };
+        const quotation = await service.create(databaseName, {
+          ...payload,
+          items,
+          quotationNumber: invoice.invoiceNumber
+        });
+        const sale = await sales.createSale(databaseName, invoice);
+        const exportSale = await exports.createExportSale(databaseName, invoice);
+        const purchase = await purchases.create(databaseName, {
+          ...invoice,
+          supplierId: 1,
+          supplierName: payload.customerName,
+          supplierEmail: "",
+          supplierPhone: "",
+          supplierBillNo: invoice.invoiceNumber,
+          supplierBillDate: payload.date
+        });
+        const reopened = await Promise.all([
+          service.get(databaseName, quotation.id),
+          sales.getSale(databaseName, sale.id),
+          exports.getExportSale(databaseName, exportSale.id),
+          purchases.get(databaseName, purchase.id)
+        ]);
+        for (const document of [quotation, sale, exportSale, purchase, ...reopened]) {
+          assert.deepEqual(
+            document?.items.map((line) => [line.productTypeName, line.hsnCode]),
+            items.map((line) => [line.productId === 2 ? "Service" : "Goods", line.hsnCode]),
+            scenario
+          );
+        }
+      }
       return { databaseName, quotationId: convertible.id, saleId: conversion.sale.id };
     });
   } finally {
@@ -403,7 +488,8 @@ const parentSchema = [
   "CREATE TABLE core_ledgers (id INT PRIMARY KEY, name VARCHAR(180) NOT NULL, status VARCHAR(24) NOT NULL)",
   "CREATE TABLE core_currencies (id INT PRIMARY KEY, name VARCHAR(24) NOT NULL, status VARCHAR(24) NOT NULL)",
   "CREATE TABLE app_users (id INT PRIMARY KEY)",
-  "CREATE TABLE core_products (id INT PRIMARY KEY, name VARCHAR(180) NOT NULL, hsn_code_id INT NULL, gst_tax_id INT NULL, unit_id INT NULL, status VARCHAR(24) NOT NULL, deleted_at DATETIME(3) NULL)",
+  "CREATE TABLE core_product_types (id INT PRIMARY KEY, name VARCHAR(180) NOT NULL)",
+  "CREATE TABLE core_products (id INT PRIMARY KEY, name VARCHAR(180) NOT NULL, product_type_id INT NULL, hsn_code_id INT NULL, gst_tax_id INT NULL, unit_id INT NULL, status VARCHAR(24) NOT NULL, deleted_at DATETIME(3) NULL)",
   "CREATE TABLE core_hsn_codes (id INT PRIMARY KEY, code VARCHAR(40) NOT NULL, status VARCHAR(24) NOT NULL)",
   "CREATE TABLE core_colours (id INT PRIMARY KEY, name VARCHAR(120) NOT NULL, status VARCHAR(24) NOT NULL)",
   "CREATE TABLE core_sizes (id INT PRIMARY KEY, name VARCHAR(120) NOT NULL, status VARCHAR(24) NOT NULL)",
@@ -422,8 +508,9 @@ const parentRecords = [
   "INSERT INTO core_work_orders VALUES (1, 'WO-1', 'E2E Work Order', 'active')",
   "INSERT INTO core_ledgers VALUES (1, 'Sales', 'active')",
   "INSERT INTO core_currencies VALUES (1, 'INR', 'active')",
-  "INSERT INTO core_products VALUES (1, 'E2E Product', 1, 1, 1, 'active', NULL)",
-  "INSERT INTO core_hsn_codes VALUES (1, '6109', 'active')",
+  "INSERT INTO core_product_types VALUES (1, 'Goods'), (2, 'Service')",
+  "INSERT INTO core_products VALUES (1, 'E2E Product', 1, 1, 1, 1, 'active', NULL), (2, 'E2E Service', 2, 2, 1, 1, 'active', NULL)",
+  "INSERT INTO core_hsn_codes VALUES (1, '6109', 'active'), (2, '9987', 'active')",
   "INSERT INTO core_colours VALUES (1, 'Blue', 'active')",
   "INSERT INTO core_sizes VALUES (1, 'M', 'active')",
   "INSERT INTO core_units VALUES (1, 'Nos', 'active')",

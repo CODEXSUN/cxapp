@@ -430,6 +430,7 @@ export function exportSaleToPayload(exportSale: ExportSale): ExportSaleSavePaylo
       colourId: item.colourId,
       dcNo: item.dcNo,
       description: item.description,
+      productTypeName: item.productTypeName ?? "",
       hsnCode: item.hsnCode,
       hsnCodeId: item.hsnCodeId,
       poNo: item.poNo,

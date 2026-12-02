@@ -62,6 +62,7 @@ const itemInputSchema = z.object({
   unitId: z.number().int().positive()
 });
 const itemSchema = itemInputSchema.extend({
+  productTypeName: z.string().optional(),
   cgstAmount: z.number(),
   id: z.string(),
   igstAmount: z.number(),

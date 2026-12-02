@@ -68,6 +68,7 @@ export type PurchaseItemRow = {
   colour_name: string | null;
   dc_no: string | null;
   description: string;
+  product_type_name: string | null;
   hsn_code: string | null;
   hsn_code_id: number | null;
   igst_amount: string | number;
@@ -205,6 +206,7 @@ export function selectPurchaseItems(purchaseIds: number | number[]) {
   const ids = Array.isArray(purchaseIds) ? purchaseIds : [purchaseIds];
   return sql<PurchaseItemRow>`
     SELECT item.purchase_id, item.uuid, item.line_number, item.product_id, product.name AS product_name,
+           product_type.name AS product_type_name,
            item.description, item.hsn_code_id, hsn.code AS hsn_code, item.po_no, item.dc_no,
            item.colour_id, colour.name AS colour_name, item.size_id, size.name AS size_name,
            item.quantity, item.unit_id, unit.name AS unit_name, item.rate,
@@ -212,6 +214,7 @@ export function selectPurchaseItems(purchaseIds: number | number[]) {
            item.sgst_amount, item.igst_amount, item.tax_amount, item.line_total
     FROM billing_purchase_items item
     LEFT JOIN core_products product ON product.id = item.product_id
+    LEFT JOIN core_product_types product_type ON product_type.id = product.product_type_id
     LEFT JOIN core_hsn_codes hsn ON hsn.id = item.hsn_code_id
     LEFT JOIN core_colours colour ON colour.id = item.colour_id
     LEFT JOIN core_sizes size ON size.id = item.size_id
@@ -295,6 +298,7 @@ export function toPurchaseItem(row: PurchaseItemRow): PurchaseLineItem {
     colourId: row.colour_id,
     dcNo: row.dc_no ?? "",
     description: row.description,
+    productTypeName: row.product_type_name ?? "",
     hsnCode: row.hsn_code ?? "",
     hsnCodeId: row.hsn_code_id,
     id: row.uuid,

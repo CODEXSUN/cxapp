@@ -3,17 +3,22 @@
 import { spawn, spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
+import { loadDotEnv, parseRequiredPort } from "./dev-env.mjs";
+
 const root = resolve(import.meta.dirname, "..");
+const env = loadDotEnv(root);
+const apiPort = parseRequiredPort(env.PLATFORM_API_PORT, "PLATFORM_API_PORT");
+const webPort = parseRequiredPort(env.PLATFORM_WEB_PORT, "PLATFORM_WEB_PORT");
 const services = {
   "platform-api": {
     color: "\x1b[36m",
-    healthUrl: "http://127.0.0.1:7010/health",
+    healthUrl: `http://127.0.0.1:${apiPort}/health`,
     label: "api",
     readyTimeoutMs: 90_000
   },
   "platform-web": {
     color: "\x1b[32m",
-    healthUrl: "http://127.0.0.1:7020/",
+    healthUrl: `http://127.0.0.1:${webPort}/`,
     label: "web",
     readyTimeoutMs: 30_000
   }

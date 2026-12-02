@@ -200,8 +200,8 @@ export function useQuotationFormController({
     [selectedContact?.record]
   );
   const itemTotals = useMemo(
-    () => computeQuotationTotals(form.items, form.taxType),
-    [form.items, form.taxType]
+    () => computeQuotationTotals(form.items, form.taxType, form.finalDiscount),
+    [form.items, form.taxType, form.finalDiscount]
   );
   const suggestedRoundOff = useMemo(
     () => computeSuggestedRoundOff(itemTotals.amount),
@@ -334,7 +334,8 @@ export function useQuotationFormController({
   function applyProductSelection(value: string, option?: QuotationLookupOption | null) {
     const record = option?.record;
     patchDraft({
-      hsnCode: record?.hsnCode ?? itemDraft.hsnCode,
+      productTypeName: record?.typeName ?? "",
+      hsnCode: record?.hsnCode ?? "",
       hsnCodeId: numericId(record?.hsnCodeId),
       productId: numericId(record?.id),
       productName: option?.label ?? value,
@@ -356,9 +357,9 @@ export function useQuotationFormController({
     selectedContact,
     setEditingContact,
     workOrdersQuery,
-    masterSaveMutation,
     selectedWorkOrder,
     setEditingWorkOrder,
+    masterSaveMutation,
     itemDraft,
     editingItemIndex,
     coloursQuery,

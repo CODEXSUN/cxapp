@@ -61,4 +61,27 @@ test("quotation tax components reconcile for odd cents and multiple lines", () =
     assert.equal(multiple.taxAmount, 24.98);
     assert.equal(multiple.amount, 524.74);
   }
+  const withoutGst = buildQuotationTotals({ ...input, taxType: "none", roundOff: 0.12 });
+  assert.equal(withoutGst.taxAmount, 0);
+  assert.equal(withoutGst.amount, 250);
+  const item = withoutGst.items[0]!;
+  assert.equal(item.lineTotal, 249.88);
+  assert.deepEqual([item.cgstAmount, item.sgstAmount, item.igstAmount], [0, 0, 0]);
+
+  const line = { ...input.items[0]!, quantity: 1, rate: 10000 };
+  const discounted = buildQuotationTotals({
+    ...input,
+    taxType: "none",
+    items: [{ ...line, discount: "2000" }, { ...line, discount: "20%" }],
+    finalDiscount: "10%"
+  });
+  assert.deepEqual(discounted.items.map(({ lineTotal }) => lineTotal), [8000, 8000]);
+  assert.equal(discounted.subtotal, 16000);
+  assert.equal(discounted.taxAmount, 0);
+  assert.equal(discounted.amount, 14400);
+  assert.equal(buildQuotationTotals({ ...input, taxType: "none", items: [line], finalDiscount: "2000" }).amount, 8000);
+  assert.throws(
+    () => buildQuotationTotals({ ...input, taxType: "none", items: [{ ...line, discount: "101%" }] }),
+    /Discount cannot exceed/
+  );
 });

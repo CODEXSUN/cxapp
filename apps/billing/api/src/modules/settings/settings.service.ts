@@ -58,7 +58,8 @@ function normalizeBillingSettings(input: BillingSettings): BillingSettings {
         ...defaultBillingSettings.customise.documentTitles,
         ...(input.customise?.documentTitles ?? {})
       },
-      printLanguage: "english"
+      printLanguage: "english",
+      quotationCustomJobNo: input.customise?.quotationCustomJobNo === true
     },
     printing: {
       ...defaultBillingSettings.printing,

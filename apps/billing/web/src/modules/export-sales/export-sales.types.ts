@@ -37,6 +37,7 @@ export type ExportSaleLineItemInput = {
   colourId: number | null;
   dcNo: string;
   description: string;
+  productTypeName?: string | undefined;
   hsnCode: string;
   hsnCodeId: number | null;
   poNo: string;

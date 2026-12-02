@@ -69,3 +69,13 @@ export const graphiteVariant: DesignSystemVariant = {
   density: "Balanced",
   palette: ["#f8fafc", "#111827", "#0f766e", "#cbd5e1"]
 };
+
+export const silverVariant: DesignSystemVariant = {
+  id: "silver",
+  name: "Silver",
+  description: "White content, muted silver headers, and cool-grey selection.",
+  marker: "cx-design-silver",
+  radius: "8px",
+  density: "Balanced",
+  palette: ["#ffffff", "#323236", "#f5f5f7", "#e9edf5"]
+};

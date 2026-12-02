@@ -8,12 +8,14 @@ export function BillingDocumentHeader({
   className,
   documentMeta,
   documentTitle,
+  showGstin = true,
   settings: settingsOverride
 }: {
   className?: string;
   documentMeta?: ReactNode;
   documentTitle?: ReactNode;
   settings?: BillingSettings;
+  showGstin?: boolean;
 }) {
   const companyId = useCompanyContextId();
   const settingsQuery = useBillingSettings();
@@ -84,7 +86,7 @@ export function BillingDocumentHeader({
             {contacts}
           </div>
         ) : null}
-        {company?.gstin ? (
+        {showGstin && company?.gstin ? (
           <div
             className="mt-1 font-semibold leading-tight"
             style={{

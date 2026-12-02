@@ -33,7 +33,7 @@ export class HsnCodesService {
   }
   private async mutable(id: string): Promise<HsnCodesRecord> {
     const record = await this.repository.find(id);
-    if (!record) throw AppError.notFound("HSN Codes record was not found.");
+    if (!record) throw AppError.notFound("HSN code / SAC code record was not found.");
     return record;
   }
   private validate(input: HsnCodesSavePayload) {
@@ -44,7 +44,7 @@ export class HsnCodesService {
     try {
       return await work();
     } catch (error) {
-      if (isDuplicate(error)) throw AppError.conflict("HSN Codes record already exists.");
+      if (isDuplicate(error)) throw AppError.conflict("HSN code / SAC code record already exists.");
       throw error;
     }
   }

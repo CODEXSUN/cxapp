@@ -4,10 +4,9 @@ Software makes simple.
 
 ## Working Repository
 
-Run `npm run mcp:connect` before repository work to retrieve authenticated live governance.
-The endpoint is `https://mcp.codexsun.com/mcp`. Configure the `CXAPP_MCP_*` values from `.env.example` in ignored `.env`.
-Keep the secret outside frontend code and Git. Connection failures stop repository work. There is no offline fallback.
-`npm run mcp:verify` verifies the same live contract. Run `node --test tools/mcp/connect.test.mjs` for connector tests.
+For local development, connect over Streamable HTTP at `http://127.0.0.1:8081/mcp` using the [local MCP setup](../../mcp-governance/docs/operations/MCP-RUNTIME.md#connect-from-a-workspace-repository). Read `governance://guides/index` and follow the resources for your task alongside this repository's instructions. If MCP is unavailable, use the [checked-in governance index](../../mcp-governance/docs/mcp-governance.md).
+
+The optional `npm run mcp:connect` and `npm run mcp:verify` commands check the existing cloud connector at `https://mcp.codexsun.com/mcp`. For that connector, configure the `CXAPP_MCP_*` values from `.env.example` in ignored `.env` and keep the secret outside frontend code and Git.
 The current live response provides advisory instructions but no CXApp repository inventory.
 Do not treat successful authentication as proof of registered versions or repository metadata.
 
@@ -30,6 +29,8 @@ tenant-owned Mail modules, master database bootstrap, and version/changelog
 tooling.
 
 ## Start
+
+Use Node.js 26.13.1 and npm 12.2.3 for local development.
 
 ```bash
 npm install

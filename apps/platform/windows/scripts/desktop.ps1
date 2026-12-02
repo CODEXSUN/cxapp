@@ -22,7 +22,7 @@ switch ($Action) {
     }
     "build" {
         Invoke-Checked { npm.cmd run build -w @cxapp/windows }
-        Invoke-Checked { cargo build --manifest-path $manifestPath --release }
+        Invoke-Checked { cargo build --locked --manifest-path $manifestPath --release }
     }
     "run" {
         Push-Location $windowsRoot
@@ -34,7 +34,7 @@ switch ($Action) {
     }
     "publish" {
         Invoke-Checked { npm.cmd run build -w @cxapp/windows }
-        Invoke-Checked { cargo build --manifest-path $manifestPath --release }
+        Invoke-Checked { cargo build --locked --manifest-path $manifestPath --release }
     }
     "package" {
         & (Join-Path $PSScriptRoot "package.ps1")

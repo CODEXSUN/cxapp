@@ -1,3 +1,4 @@
+import { classificationHeading, formatClassificationCode } from "../../shared/classification-code";
 import { useEffect, useRef } from "react";
 import { WorkspacePrintSheet } from "@cxapp/ui/workspace/print";
 import { ArrowLeft, Printer, RefreshCw } from "lucide-react";
@@ -186,7 +187,7 @@ function PurchasePrintPage({
     ...(showPo ? ["PO"] : []),
     ...(showDc ? ["DC"] : []),
     "Particulars",
-    "HSN Code",
+    classificationHeading(purchase.items),
     "Qty",
     "Rate",
     "Taxable",
@@ -439,7 +440,7 @@ function PurchasePrintItemRow({
           <div className="pl-2 text-[9px] leading-[10px]">{variantParticulars}</div>
         ) : null}
       </td>
-      <td className="border-r border-slate-300 px-1 text-center">{item.hsnCode || "-"}</td>
+      <td className="border-r border-slate-300 px-1 text-center">{formatClassificationCode(item.hsnCode, item.productTypeName) || "-"}</td>
       <td className="border-r border-slate-300 px-1 text-center">{item.quantity}</td>
       <td className="border-r border-slate-300 px-1 text-right">{money(item.rate)}</td>
       <td className="border-r border-slate-300 px-1 text-right">{money(item.taxableAmount)}</td>

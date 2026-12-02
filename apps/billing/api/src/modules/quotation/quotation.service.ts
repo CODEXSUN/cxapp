@@ -240,7 +240,9 @@ export class QuotationService {
       // stale or manually entered number from the quotation flow.
       invoiceNumber: "",
       issuedOn: new Date().toISOString().slice(0, 10),
-      items: quotation.items.map(quotationItemToSaleItem),
+      items: quotation.items.map((item) =>
+        quotationItemToSaleItem(item, quotation.taxType === "none")
+      ),
       ledgerId: quotation.ledgerId,
       notes: quotation.notes,
       roundOff: quotation.roundOff,
@@ -248,7 +250,7 @@ export class QuotationService {
       shippingAddress: quotation.shippingAddress,
       shippingAddressId: quotation.shippingAddressId,
       status: "draft",
-      taxType: quotation.taxType,
+      taxType: quotation.taxType === "none" ? "cgst-sgst" : quotation.taxType,
       terms: quotation.terms,
       workOrderId: quotation.workOrderId,
       workOrderNo: quotation.workOrderNo
@@ -333,7 +335,7 @@ export class QuotationService {
       shippingAddress: first.shippingAddress,
       shippingAddressId: first.shippingAddressId,
       status: "draft",
-      taxType: first.taxType,
+      taxType: first.taxType === "none" ? "cgst-sgst" : first.taxType,
       terms: first.terms,
       workOrderId: first.workOrderId,
       workOrderNo: first.workOrderNo
@@ -354,6 +356,12 @@ export class QuotationService {
   }
 
   private assertConvertible(quotation: Quotation) {
+    if (
+      (quotation.finalDiscountAmount ?? 0) > 0 ||
+      quotation.items.some((item) => item.discount && roundMoney(item.quantity * item.rate) > item.taxableAmount)
+    ) {
+      throw AppError.conflict("Discounted quotations cannot be converted until Sales supports discounts.");
+    }
     if (quotation.status === "cancelled")
       throw AppError.conflict(
         `Cancelled quotation ${quotation.quotationNumber} cannot be invoiced.`
@@ -407,7 +415,7 @@ export class QuotationService {
       requested.some((id) => !existing.has(id)) ? `${label} is inactive or missing.` : null;
     const itemFailure =
       invalid(itemReferences.requested.products, itemReferences.products, "Product") ??
-      invalid(itemReferences.requested.hsnCodes, itemReferences.hsnCodes, "HSN code") ??
+      invalid(itemReferences.requested.hsnCodes, itemReferences.hsnCodes, "HSN code / SAC code") ??
       invalid(itemReferences.requested.colours, itemReferences.colours, "Colour") ??
       invalid(itemReferences.requested.sizes, itemReferences.sizes, "Size") ??
       invalid(itemReferences.requested.units, itemReferences.units, "Unit") ??
@@ -455,6 +463,8 @@ export function normalizeQuotationInput(input: QuotationSavePayload): QuotationS
     items,
     ledgerId: positiveOrNull(input.ledgerId),
     notes: input.notes.trim(),
+    customJobNo: input.customJobNo?.trim() ?? "",
+    finalDiscount: input.taxType === "none" ? input.finalDiscount?.trim() ?? "" : "",
     roundOff: roundMoney(Number(input.roundOff ?? 0) || 0),
     salesLedger: input.salesLedger?.trim() ?? "",
     shippingAddress: input.shippingAddress.trim(),
@@ -536,13 +546,16 @@ export function buildQuotationTotals(
   input: QuotationSavePayload
 ): Pick<Quotation, "amount" | "items" | "subtotal" | "taxAmount"> {
   const items: QuotationLineItem[] = input.items.map((item, index) => {
-    const taxableAmount = roundMoney(item.quantity * item.rate);
-    const taxAmount = roundMoney((taxableAmount * item.taxRate) / 100);
+    const gross = roundMoney(item.quantity * item.rate);
+    const discount = input.taxType === "none" ? item.discount?.trim() ?? "" : "";
+    const taxableAmount = roundMoney(gross - quotationDiscount(discount, gross));
+    const taxAmount = input.taxType === "none" ? 0 : roundMoney((taxableAmount * item.taxRate) / 100);
     const cgstAmount = input.taxType === "igst" ? 0 : roundMoney(taxAmount / 2);
     const sgstAmount = input.taxType === "igst" ? 0 : roundMoney(taxAmount - cgstAmount);
     const igstAmount = input.taxType === "igst" ? taxAmount : 0;
     return {
       ...item,
+      discount,
       cgstAmount,
       id: "",
       igstAmount,
@@ -555,11 +568,12 @@ export function buildQuotationTotals(
   });
   const subtotal = roundMoney(items.reduce((total, item) => total + item.taxableAmount, 0));
   const taxAmount = roundMoney(items.reduce((total, item) => total + item.taxAmount, 0));
-  const amount = roundMoney(subtotal + taxAmount + Number(input.roundOff ?? 0));
+  const finalDiscount = input.taxType === "none" ? quotationDiscount(input.finalDiscount, subtotal) : 0;
+  const amount = roundMoney(subtotal + taxAmount - finalDiscount + Number(input.roundOff ?? 0));
   return { amount, items, subtotal, taxAmount };
 }
 
-function quotationItemToSaleItem(item: QuotationLineItem): SaleLineItemInput {
+function quotationItemToSaleItem(item: QuotationLineItem, withoutGst: boolean): SaleLineItemInput {
   return {
     colour: item.colour,
     colourId: item.colourId,
@@ -575,7 +589,7 @@ function quotationItemToSaleItem(item: QuotationLineItem): SaleLineItemInput {
     size: item.size,
     sizeId: item.sizeId,
     taxId: item.taxId,
-    taxRate: item.taxRate,
+    taxRate: withoutGst ? 0 : item.taxRate,
     unit: item.unit,
     unitId: item.unitId
   };
@@ -585,7 +599,7 @@ function mergeQuotationItems(quotations: Quotation[]): SaleLineItemInput[] {
   const merged = new Map<string, SaleLineItemInput>();
   for (const quotation of quotations) {
     for (const item of quotation.items) {
-      const value = quotationItemToSaleItem(item);
+      const value = quotationItemToSaleItem(item, quotation.taxType === "none");
       const itemIdentity =
         value.productId ?? `name:${(value.productName ?? "").trim().toLowerCase()}`;
       const key = [itemIdentity, value.rate, value.description.trim()].join("|");
@@ -606,6 +620,16 @@ function positiveOrNull(value: number | null | undefined) {
 
 function quantity(value: number) {
   return Math.round((Number(value) || 0) * 10_000) / 10_000;
+}
+
+function quotationDiscount(input: string | undefined, base: number) {
+  if (!input) return 0;
+  const percent = input.endsWith("%");
+  const value = Number(percent ? input.slice(0, -1) : input);
+  if (!Number.isFinite(value) || value < 0 || value > (percent ? 100 : base)) {
+    throw AppError.validation("Discount cannot exceed the amount or 100%.");
+  }
+  return roundMoney(percent ? (base * value) / 100 : value);
 }
 
 function roundMoney(value: number) {

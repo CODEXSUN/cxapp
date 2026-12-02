@@ -1,3 +1,4 @@
+import { classificationHeading, formatClassificationCode } from "../../shared/classification-code";
 import { Button } from "@cxapp/ui/components/button";
 import { Input } from "@cxapp/ui/components/input";
 import { cn } from "@cxapp/ui/lib/utils";
@@ -280,7 +281,7 @@ export function SaleItemsSection({
                   ...(showPo ? ["PO"] : []),
                   ...(showDc ? ["DC"] : []),
                   "Particulars",
-                  "HSN Code",
+                  classificationHeading(items),
                   ...(showColour ? ["Colour"] : []),
                   ...(showSize ? ["Size"] : []),
                   "Qty",
@@ -323,7 +324,7 @@ export function SaleItemsSection({
                       {[item.productName, item.description].filter(Boolean).join(" - ")}
                     </td>
                     <td className="border-r border-border/70 px-3 py-2 text-center">
-                      {item.hsnCode || "-"}
+                      {formatClassificationCode(item.hsnCode, item.productTypeName) || "-"}
                     </td>
                     {showColour ? (
                       <td className="border-r border-border/70 px-3 py-2">{item.colour || "-"}</td>

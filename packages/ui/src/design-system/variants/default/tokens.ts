@@ -2,7 +2,7 @@ import type { DesignSystemVariant } from "../../types";
 
 export const defaultVariant: DesignSystemVariant = {
   id: "default",
-  name: "Default",
+  name: "Original",
   description: "Balanced CODEXSUN system for everyday platform screens.",
   marker: "cx-design-default",
   radius: "8px",

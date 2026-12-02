@@ -1,9 +1,12 @@
 ARG NODE_RUNTIME_VERSION
-FROM node:${NODE_RUNTIME_VERSION}-bookworm-slim AS build
+FROM node:${NODE_RUNTIME_VERSION}-bookworm-slim AS toolchain
 
 WORKDIR /app
 ARG NPM_RUNTIME_VERSION
-RUN npm install --global npm@${NPM_RUNTIME_VERSION}
+RUN npm install --global --prefix /opt/cxapp-npm "npm@${NPM_RUNTIME_VERSION}" --no-audit --no-fund
+ENV PATH=/opt/cxapp-npm/bin:$PATH
+
+FROM toolchain AS source
 COPY package.json package-lock.json .npmrc tsconfig.json tsconfig.base.json turbo.json ./
 COPY tools ./tools
 COPY packages/framework ./packages/framework
@@ -14,6 +17,7 @@ COPY apps/mail/api ./apps/mail/api
 COPY apps/devkit/api ./apps/devkit/api
 COPY apps/accounts/api ./apps/accounts/api
 
+FROM source AS build
 RUN npm ci \
   && npm run build -w @cxapp/framework \
   && npm run build -w @cxapp/core-api \
@@ -32,20 +36,18 @@ LABEL org.opencontainers.image.title="CODEXSUN Billing Stack Migrations" \
 ENV NODE_ENV=production
 CMD ["npm", "run", "db:migrations:run"]
 
-FROM build AS production-dependencies
-RUN npm prune --omit=dev
+FROM source AS production-dependencies
+RUN npm ci --omit=dev
 
-FROM node:${NODE_RUNTIME_VERSION}-bookworm-slim AS runtime
+FROM toolchain AS runtime
 
 ARG CXAPP_VERSION
-ARG NPM_RUNTIME_VERSION
 ARG PLATFORM_API_PORT
 LABEL org.opencontainers.image.title="CODEXSUN Billing Stack API" \
       org.opencontainers.image.version="$CXAPP_VERSION"
 
 WORKDIR /app
-RUN npm install --global npm@${NPM_RUNTIME_VERSION} \
-  && apt-get update \
+RUN apt-get update \
   && apt-get install -y --no-install-recommends ca-certificates mariadb-client \
   && rm -rf /var/lib/apt/lists/* \
   && mkdir -p /storage /app/apps/platform/web/public \

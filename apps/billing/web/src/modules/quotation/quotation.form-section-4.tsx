@@ -119,7 +119,7 @@ export function QuotationProductQuickForm({
     }[kind];
     await query.refetch();
     toast.success(
-      `${kind === "productCategories" ? "Product category" : kind === "hsnCodes" ? "HSN code" : kind === "units" ? "Unit" : "GST tax rate"} saved`,
+      `${kind === "productCategories" ? "Product category" : kind === "hsnCodes" ? "HSN code / SAC code" : kind === "units" ? "Unit" : "GST tax rate"} saved`,
       { description: value }
     );
     return kind === "taxes" ? { ...created, name: taxRateLabel(created) } : created;
@@ -184,11 +184,11 @@ export function QuotationProductQuickForm({
           }
         />
         <ProductPopupLookup
-          label="HSN code"
+          label="HSN code / SAC code"
           loading={hsnCodesQuery.isLoading}
           options={hsnOptions}
           value={form.hsnCodeId || form.hsnCode || ""}
-          placeholder="Search HSN code"
+          placeholder="Search HSN code / SAC code"
           onCreate={(name) => createOption("hsnCodes", name)}
           onValueChange={(value, option) =>
             patchProduct({ hsnCodeId: option?.value ?? value, hsnCode: option?.label ?? value })
@@ -311,18 +311,30 @@ export function quotationDecimalValue(value: string | number) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+function quotationDiscount(input: string | undefined, amount: number) {
+  const value = input?.trim() ?? "";
+  if (!/^[0-9]+(?:\.[0-9]{1,2})?%?$/.test(value)) return 0;
+  const percent = value.endsWith("%");
+  const number = Number(percent ? value.slice(0, -1) : value);
+  return Math.round(Math.min(amount, percent ? (amount * number) / 100 : number) * 100) / 100;
+}
+
 export function computeQuotationLine(
   item: QuotationSavePayload["items"][number],
   taxType: QuotationTaxType
 ) {
-  const taxableAmount =
+  const gross =
     Math.round(quotationDecimalValue(item.quantity) * quotationDecimalValue(item.rate) * 100) / 100;
-  const taxAmount = Math.round(taxableAmount * quotationDecimalValue(item.taxRate)) / 100;
+  const discountAmount = taxType === "none" ? quotationDiscount(item.discount, gross) : 0;
+  const taxableAmount = Math.round((gross - discountAmount) * 100) / 100;
+  const taxAmount =
+    taxType === "none" ? 0 : Math.round(taxableAmount * quotationDecimalValue(item.taxRate)) / 100;
   const igstAmount = taxType === "igst" ? taxAmount : 0;
   const cgstAmount = taxType === "cgst-sgst" ? Math.round(taxAmount * 50) / 100 : 0;
   const sgstAmount = taxType === "cgst-sgst" ? Math.round((taxAmount - cgstAmount) * 100) / 100 : 0;
   return {
     amount: taxableAmount + taxAmount,
+    discountAmount,
     cgstAmount,
     igstAmount,
     lineTotal: taxableAmount + taxAmount,
@@ -334,9 +346,10 @@ export function computeQuotationLine(
 
 export function computeQuotationTotals(
   items: QuotationSavePayload["items"],
-  taxType: QuotationTaxType
+  taxType: QuotationTaxType,
+  finalDiscount?: string
 ) {
-  return items.reduce(
+  const totals = items.reduce(
     (totals, item) => {
       const line = computeQuotationLine(item, taxType);
       return {
@@ -347,6 +360,8 @@ export function computeQuotationTotals(
     },
     { amount: 0, taxAmount: 0, taxableAmount: 0 }
   );
+  const finalDiscountAmount = taxType === "none" ? quotationDiscount(finalDiscount, totals.amount) : 0;
+  return { ...totals, finalDiscountAmount, amount: Math.round((totals.amount - finalDiscountAmount) * 100) / 100 };
 }
 
 export function computeSuggestedRoundOff(amount: number) {

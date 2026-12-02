@@ -154,3 +154,16 @@ async function assertRelationalQuotationSchema<Database>(database: Kysely<Databa
     );
   }
 }
+
+export const quotationCustomisationMigration = {
+  key: "billing.quotation-customisation-v1",
+  description: "Store quotation line and final discounts and multiline custom job numbers."
+};
+
+export async function migrateQuotationCustomisation<Database>(database: Kysely<Database>) {
+  await sql`ALTER TABLE billing_quotations
+    ADD COLUMN IF NOT EXISTS final_discount VARCHAR(32) NOT NULL DEFAULT '',
+    ADD COLUMN IF NOT EXISTS custom_job_no MEDIUMTEXT NULL`.execute(database);
+  await sql`ALTER TABLE billing_quotation_items
+    ADD COLUMN IF NOT EXISTS discount VARCHAR(32) NOT NULL DEFAULT ''`.execute(database);
+}

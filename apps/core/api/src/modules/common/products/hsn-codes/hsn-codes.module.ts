@@ -3,7 +3,7 @@ import { registerHsnCodesRoutes } from "./hsn-codes.routes.js";
 
 export const hsnCodesModule = {
   key: "core.common.products.hsnCodes",
-  label: "HSN Codes",
+  label: "HSN code / SAC code",
   register(app: FastifyInstance) {
     return registerHsnCodesRoutes(app);
   }

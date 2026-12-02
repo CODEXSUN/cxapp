@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@cxapp/ui/components/button";
 import { cn } from "@cxapp/ui/lib/utils";
+import { SummaryPrintActions, SummaryPrintSheet, useSummaryPrint } from "../../../shared/document/summary-print";
 import { WorkspacePage } from "@cxapp/ui/workspace/page";
 import { useSupplierSummary } from "./supplier-summary.hooks";
 import { SupplierSummaryForm } from "./supplier-summary.form";
@@ -13,6 +14,7 @@ export function SupplierSummaryWorkspace() {
   const [search, setSearch] = useState("");
   const query = useSupplierSummary();
   const summary = query.data;
+  const { printData, printReport } = useSummaryPrint();
   const filters = supplierSummaryFiltersSchema.parse({ search });
   const entries = useMemo(
     () => filterSupplierSummary(summary?.items ?? [], filters.search),
@@ -21,16 +23,23 @@ export function SupplierSummaryWorkspace() {
   return (
     <WorkspacePage
       actions={
-        <Button
-          disabled={query.isFetching}
-          onClick={() => void query.refetch()}
-          type="button"
-          variant="outline"
-        >
-          <RefreshCw className={cn("size-4", query.isFetching && "animate-spin")} />
-          Refresh
-        </Button>
+        <>
+          <SummaryPrintActions
+            title="Supplier Summary"
+            onPrint={summary && (() => printReport({ ...summary, entries, search: filters.search }))}
+          />
+          <Button
+            disabled={query.isFetching}
+            onClick={() => void query.refetch()}
+            type="button"
+            variant="outline"
+          >
+            <RefreshCw className={cn("size-4", query.isFetching && "animate-spin")} />
+            Refresh
+          </Button>
+        </>
       }
+      className="billing-document-print-page"
       description="One payable outstanding balance per supplier for the active financial year. Credit includes opening balance."
       technicalName="page.billing.reports.supplier-summary"
       title="Supplier Summary"
@@ -50,6 +59,9 @@ export function SupplierSummaryWorkspace() {
           <SummaryTotal label="Outstanding balance" strong value={summary?.totalBalance ?? 0} />
         </div>
         <SupplierSummaryList entries={entries} loading={query.isLoading} />
+        {printData && (
+          <SummaryPrintSheet party="Supplier" report={printData} formatMoney={formatSupplierSummaryMoney} />
+        )}
       </main>
     </WorkspacePage>
   );

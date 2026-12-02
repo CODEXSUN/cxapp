@@ -1,3 +1,6 @@
+export const defaultBillingGstDeclaration =
+  "We hereby certify that our registration under the GST Act 2017 is in force on the date on which sale of goods specified in this invoice is made by us and the sale is effected in the regular course of business.";
+
 export type BillingGstApiMode = "none" | "einvoice_eway" | "einvoice_only" | "eway_only";
 
 export type BillingDocumentKind = "quotation" | "sales" | "purchase" | "payment" | "receipt";
@@ -37,9 +40,12 @@ export type BillingSettings = {
   customise: {
     documentTitles: Record<BillingDocumentKind, string>;
     printLanguage: "english";
+    quotationCustomJobNo?: boolean;
   };
   printing: {
     addressMode: "billing_only" | "billing_and_shipping";
+    billToLabel?: string;
+    shipToLabel?: string;
     customTerms: string;
     defaultTerms: string;
     documentTerms: Record<BillingTermsDocumentKind, string>;
@@ -162,13 +168,17 @@ export const defaultBillingSettings: BillingSettings = {
       receipt: "Receipt Voucher",
       sales: "Tax Invoice"
     },
-    printLanguage: "english"
+    printLanguage: "english",
+    quotationCustomJobNo: false
   },
   printing: {
     addressMode: "billing_and_shipping",
+    billToLabel: "",
+    shipToLabel: "",
     customTerms: "",
     defaultTerms:
-      "We hereby certify that our registration under the GST Act 2017 is in force on the date on which sale of goods specified in this invoice is made by us and the sale is effected in the regular course of business.\n* Goods once sold will not be taken back unless agreed in writing.",
+      defaultBillingGstDeclaration +
+      "\n* Goods once sold will not be taken back unless agreed in writing.",
     documentTerms: {
       exportSales: "",
       purchase: "",
@@ -222,4 +232,17 @@ export function resolveBillingPrintTerms(
     printing.customTerms.trim() ||
     printing.defaultTerms
   );
+}
+
+export function resolveBillingPrintAddresses(
+  printing: BillingSettings["printing"] | undefined,
+  billingOnlyLabel = "Consignee (Bill to)"
+) {
+  const addressMode = printing?.addressMode ?? defaultBillingSettings.printing.addressMode;
+  return {
+    addressMode,
+    billToLabel: printing?.billToLabel?.trim() ||
+      (addressMode === "billing_only" ? billingOnlyLabel : "Buyer (Bill to)"),
+    shipToLabel: printing?.shipToLabel?.trim() || "Buyer (Ship to)"
+  };
 }

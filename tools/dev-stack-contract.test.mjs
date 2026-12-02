@@ -52,7 +52,7 @@ test("web development keeps linked owner source and styles on the root dependenc
 test("tenant app breadcrumbs use app IDs and canonical root pages", () => {
   assert.match(appRegistrySource, /appId:\s*app\.id/u);
   assert.match(appRegistrySource, /url:\s*appRootUrl\(app\.id\)/u);
-  assert.match(appDeskSource, /selectPage\(pageForApp\(item\.appId\)\)/u);
+  assert.match(appDeskSource, /requestListNavigation\(pageForApp\(item\.appId\)\)/u);
   assert.doesNotMatch(appDeskSource, /item\.title\s*===/u);
 });
 

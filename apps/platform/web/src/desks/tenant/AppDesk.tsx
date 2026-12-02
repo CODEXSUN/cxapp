@@ -1503,7 +1503,7 @@ function titleForPage(page: AppPage) {
     "core.common.others.sales-types": "Sales Types",
     "core.common.products.brands": "Brands",
     "core.common.products.colours": "Colours",
-    "core.common.products.hsn-codes": "HSN Codes",
+    "core.common.products.hsn-codes": "HSN code / SAC code",
     "core.common.products.product-categories": "Product Categories",
     "core.common.products.product-groups": "Product Groups",
     "core.common.products.product-types": "Product Types",

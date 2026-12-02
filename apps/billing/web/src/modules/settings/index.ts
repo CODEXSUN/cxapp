@@ -24,5 +24,6 @@ export type {
 export {
   defaultBillingSettings,
   formatDocumentNumber,
+  resolveBillingPrintAddresses,
   resolveBillingPrintTerms
 } from "./settings.types";

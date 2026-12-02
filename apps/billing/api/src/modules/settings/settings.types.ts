@@ -38,9 +38,12 @@ export type BillingSettings = {
   customise: {
     documentTitles: Record<BillingDocumentKind, string>;
     printLanguage: "english";
+    quotationCustomJobNo: boolean;
   };
   printing: {
     addressMode: "billing_only" | "billing_and_shipping";
+    billToLabel: string;
+    shipToLabel: string;
     customTerms: string;
     defaultTerms: string;
     documentTerms: Record<BillingTermsDocumentKind, string>;
@@ -163,10 +166,13 @@ export const defaultBillingSettings: BillingSettings = {
       receipt: "Receipt Voucher",
       sales: "Tax Invoice"
     },
-    printLanguage: "english"
+    printLanguage: "english",
+    quotationCustomJobNo: false
   },
   printing: {
     addressMode: "billing_and_shipping",
+    billToLabel: "",
+    shipToLabel: "",
     customTerms: "",
     defaultTerms:
       "We hereby certify that our registration under the GST Act 2017 is in force on the date on which sale of goods specified in this invoice is made by us and the sale is effected in the regular course of business.\n* Goods once sold will not be taken back unless agreed in writing.",

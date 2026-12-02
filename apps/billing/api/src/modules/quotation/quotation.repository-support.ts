@@ -38,6 +38,8 @@ export type QuotationHeaderRow = {
   ledger_name: string | null;
   line_number: number;
   notes: string | null;
+  final_discount: string;
+  custom_job_no: string | null;
   round_off: string | number;
   shipping_address_id: number;
   shipping_address_line1: string;
@@ -51,7 +53,7 @@ export type QuotationHeaderRow = {
   status: QuotationStatus;
   subtotal: string | number;
   tax_amount: string | number;
-  tax_type: "cgst-sgst" | "igst";
+  tax_type: "cgst-sgst" | "igst" | "none";
   terms: string | null;
   updated_at: string;
   uuid: string;
@@ -61,11 +63,13 @@ export type QuotationHeaderRow = {
 
 export type QuotationItemRow = {
   quotation_id: number;
+  discount: string;
   cgst_amount: string | number;
   colour_id: number | null;
   colour_name: string | null;
   dc_no: string | null;
   description: string;
+  product_type_name: string | null;
   hsn_code: string | null;
   hsn_code_id: number | null;
   igst_amount: string | number;
@@ -141,7 +145,7 @@ export function selectQuotationHeaders(
            s.work_order_id, work_order.code AS work_order_no, s.ledger_id,
            ledger.name AS ledger_name, s.tax_type, s.currency_id, currency.name AS currency_code,
            DATE_FORMAT(s.quotation_date, '%Y-%m-%d') AS quotation_date,
-            s.subtotal, s.tax_amount, s.round_off, s.amount, s.terms, s.notes, s.status,
+            s.subtotal, s.tax_amount, s.round_off, s.final_discount, s.custom_job_no, s.amount, s.terms, s.notes, s.status,
             s.generated_sales_invoice_no,
            DATE_FORMAT(s.created_at, '%Y-%m-%dT%H:%i:%s') AS created_at,
            DATE_FORMAT(s.updated_at, '%Y-%m-%dT%H:%i:%s') AS updated_at
@@ -167,6 +171,7 @@ export function selectQuotationHeaders(
         AND (${page.dateTo}='' OR s.quotation_date <= ${page.dateTo})
         AND (${page.search}='%%' OR s.quotation_number LIKE ${page.search}
           OR customer.name LIKE ${page.search} OR COALESCE(work_order.code,'') LIKE ${page.search}
+          OR COALESCE(s.custom_job_no,'') LIKE ${page.search}
           OR DATE_FORMAT(s.quotation_date,'%Y-%m-%d') LIKE ${page.search}
           OR s.status LIKE ${page.search} OR CAST(s.amount AS CHAR) LIKE ${page.search})`
           : sql``
@@ -180,13 +185,15 @@ export function selectQuotationItems(quotationIds: number | number[]) {
   const ids = Array.isArray(quotationIds) ? quotationIds : [quotationIds];
   return sql<QuotationItemRow>`
     SELECT item.quotation_id, item.uuid, item.line_number, item.product_id, product.name AS product_name,
+           product_type.name AS product_type_name,
            item.description, item.hsn_code_id, hsn.code AS hsn_code, item.po_no, item.dc_no,
            item.colour_id, colour.name AS colour_name, item.size_id, size.name AS size_name,
            item.quantity, item.unit_id, unit.name AS unit_name, item.rate,
-           item.tax_id, item.tax_rate, item.taxable_amount, item.cgst_amount,
+           item.tax_id, item.tax_rate, item.discount, item.taxable_amount, item.cgst_amount,
            item.sgst_amount, item.igst_amount, item.tax_amount, item.line_total
     FROM billing_quotation_items item
     LEFT JOIN core_products product ON product.id = item.product_id
+    LEFT JOIN core_product_types product_type ON product_type.id = product.product_type_id
     LEFT JOIN core_hsn_codes hsn ON hsn.id = item.hsn_code_id
     LEFT JOIN core_colours colour ON colour.id = item.colour_id
     LEFT JOIN core_sizes size ON size.id = item.size_id
@@ -216,13 +223,13 @@ export async function insertItems(
     await sql`
       INSERT INTO billing_quotation_items (
         uuid, quotation_id, line_number, product_id, description, hsn_code_id, po_no, dc_no,
-        colour_id, size_id, quantity, unit_id, rate, tax_id, tax_rate, taxable_amount,
+        colour_id, size_id, quantity, unit_id, rate, tax_id, tax_rate, discount, taxable_amount,
         cgst_amount, sgst_amount, igst_amount, tax_amount, line_total
       ) VALUES (
         ${publicUuid()}, ${quotationId}, ${item.lineNumber}, ${item.productId}, ${item.description},
         ${item.hsnCodeId}, ${item.poNo ?? ""}, ${item.dcNo ?? ""}, ${item.colourId},
         ${item.sizeId}, ${item.quantity}, ${item.unitId}, ${item.rate}, ${item.taxId},
-        ${item.taxRate}, ${item.taxableAmount}, ${item.cgstAmount}, ${item.sgstAmount},
+        ${item.taxRate}, ${item.discount ?? ""}, ${item.taxableAmount}, ${item.cgstAmount}, ${item.sgstAmount},
         ${item.igstAmount}, ${item.taxAmount}, ${item.lineTotal}
       )
     `.execute(transaction);
@@ -270,6 +277,7 @@ export function toQuotationItem(row: QuotationItemRow): QuotationLineItem {
     colourId: row.colour_id,
     dcNo: row.dc_no ?? "",
     description: row.description,
+    productTypeName: row.product_type_name ?? "",
     hsnCode: row.hsn_code ?? "",
     hsnCodeId: row.hsn_code_id,
     id: row.uuid,
@@ -287,6 +295,7 @@ export function toQuotationItem(row: QuotationItemRow): QuotationLineItem {
     taxAmount: money(row.tax_amount),
     taxId: row.tax_id,
     taxRate: Number(row.tax_rate),
+    discount: row.discount,
     taxableAmount: money(row.taxable_amount),
     unit: row.unit_name,
     unitId: row.unit_id

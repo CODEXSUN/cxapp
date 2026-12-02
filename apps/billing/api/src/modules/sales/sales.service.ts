@@ -294,7 +294,7 @@ export class SalesService {
       requested.some((id) => !existing.has(id)) ? `${label} is inactive or missing.` : null;
     const itemFailure =
       invalid(itemReferences.requested.products, itemReferences.products, "Product") ??
-      invalid(itemReferences.requested.hsnCodes, itemReferences.hsnCodes, "HSN code") ??
+      invalid(itemReferences.requested.hsnCodes, itemReferences.hsnCodes, "HSN code / SAC code") ??
       invalid(itemReferences.requested.colours, itemReferences.colours, "Colour") ??
       invalid(itemReferences.requested.sizes, itemReferences.sizes, "Size") ??
       invalid(itemReferences.requested.units, itemReferences.units, "Unit") ??

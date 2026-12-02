@@ -20,8 +20,11 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: "26"
+          node-version-file: .node-version
           cache: npm
+
+      - name: Install npm
+        run: npm install --global npm@12.2.3
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
@@ -46,10 +49,11 @@ jobs:
 
       - name: Validate source and Tauri host
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
           npm run check
           npm run desktop:build
           $env:CARGO_TARGET_DIR = "${{ github.workspace }}\dist\.cargo\windows"
-          cargo test --manifest-path apps/platform/windows/src-tauri/Cargo.toml
+          cargo test --locked --manifest-path apps/platform/windows/src-tauri/Cargo.toml
 
       - name: Load Windows signing certificate
         id: signing

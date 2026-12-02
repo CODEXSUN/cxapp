@@ -23,7 +23,7 @@ const lookupAddressIdSchema = lookupIdSchema.extend({ addressId: z.string().rege
 const lookupBodySchema = coreLookupMutationSchema;
 const lookupResponseSchema = coreLookupRecordSchema;
 const statusSchema = z.enum(["draft", "confirmed", "cancelled"]);
-const taxTypeSchema = z.enum(["cgst-sgst", "igst"]);
+const taxTypeSchema = z.enum(["cgst-sgst", "igst", "none"]);
 const itemInputSchema = z.object({
   colour: z.string().optional(),
   colourId: z.number().int().positive().nullable(),
@@ -39,11 +39,13 @@ const itemInputSchema = z.object({
   size: z.string().optional(),
   sizeId: z.number().int().positive().nullable(),
   taxId: z.number().int().positive().nullable(),
+  discount: z.string().trim().max(32).regex(/^(?:[0-9]+(?:\.[0-9]{1,2})?%?)?$/, "Enter an amount or a percentage, such as 2000 or 20%.").optional(),
   taxRate: z.coerce.number().finite().min(0),
   unit: z.string().trim().min(1),
   unitId: z.number().int().positive()
 });
 const itemSchema = itemInputSchema.extend({
+  productTypeName: z.string().optional(),
   cgstAmount: z.number(),
   id: z.string(),
   igstAmount: z.number(),
@@ -78,6 +80,8 @@ const quotationPayloadSchema = z.object({
   items: z.array(itemInputSchema),
   ledgerId: z.number().int().positive().nullable(),
   notes: z.string(),
+  customJobNo: z.string().max(20000).optional(),
+  finalDiscount: z.string().trim().max(32).regex(/^(?:[0-9]+(?:\.[0-9]{1,2})?%?)?$/, "Enter an amount or a percentage, such as 2000 or 20%.").optional(),
   roundOff: z.coerce.number().finite().optional(),
   salesLedger: z.string().optional(),
   shippingAddress: z.string(),
@@ -115,6 +119,9 @@ const quotationSchema = z.object({
   ledgerId: z.number().int().positive().nullable(),
   lineNumber: z.number().int().positive(),
   notes: z.string(),
+  customJobNo: z.string().max(20000).optional(),
+  finalDiscount: z.string().trim().max(32).regex(/^(?:[0-9]+(?:\.[0-9]{1,2})?%?)?$/, "Enter an amount or a percentage, such as 2000 or 20%.").optional(),
+  finalDiscountAmount: z.number().optional(),
   roundOff: z.number(),
   salesLedger: z.string(),
   shippingAddress: z.string(),

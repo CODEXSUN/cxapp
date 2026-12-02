@@ -11,11 +11,11 @@
 
 ## Version State
 
-Current version: 1.0.82
+Current version: 1.0.84
 
-Release tag: v-1.0.82
+Release tag: v-1.0.84
 
-Changelog label: v 1.0.82
+Changelog label: v 1.0.84
 
 This changelog starts fresh from the cleaned CODEXSUN foundation. Earlier copied application history was intentionally removed because it did not represent the current workspace.
 
@@ -28,6 +28,40 @@ Records schema, migration, seed, tenant provisioning, and data compatibility cha
 #### App Codebase Changes
 
 Records UI, API, service logic, tooling, packaging, and documentation changes.
+
+## v-1.0.84
+
+### [v 1.0.84] 2026-12-02 6:03 pm - Billing summary printing, quotation fields, and HSN/SAC classification
+
+#### Database Changes
+
+- Database update: Yes (manual).
+- The additive quotation migration stores line discounts, the final discount, and multiline Job No values.
+
+#### App Codebase Changes
+
+- Customer Summary and Supplier Summary now print from the page button or actions menu. The report uses the active financial year and filtered rows, repeats column headings across pages, and prints larger amounts and totals.
+- Quotation Work Order and Job No switches independently control entry, saved details, and print. Hidden fields retain saved values. Job No defaults to off.
+- Product and Common Master show HSN code / SAC code. Quotations, sales invoices, export invoices, and purchases identify service lines as SAC and goods lines as HSN.
+- Verified both summary print controls and multi-page A4 output. Quotation switch combinations and goods, service, and mixed classification scenarios were checked across entry, reopening, and print.
+
+## v-1.0.83
+
+### [v 1.0.83] 2026-11-28 11:29 am - Verify local builds and VPS clone tooling
+
+#### Database Changes
+
+- Database update: No (manual).
+
+#### App Codebase Changes
+
+- Bumped workspace version to 1.0.83.
+- Pin Node.js 26.13.1 and npm 12.2.3 for development, CI, and Docker. Update workspace and Hostinger dependencies and hoist Nodemailer 10.6.1 to satisfy the root-only install policy.
+- Install pinned npm in a separate prefix for the billing Docker images, reuse the toolchain stage in the API runtime, and install production dependencies directly from the lockfile.
+- Apply the Silver palette to the shared UI and Windows launcher. Initialize the web design system before rendering and rewrite relative TypeScript import extensions in emitted JavaScript.
+- Share development port configuration between the supervisor and preflight and align the tenant breadcrumb contract with the current navigation handler.
+- Keep the Windows Cargo lock version synchronized and require locked Rust dependencies in release checks.
+- Document local MCP governance and add read-only VPS export and local Docker restore tooling with direct loopback port publishing.
 
 ## v-1.0.82
 

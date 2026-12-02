@@ -1,3 +1,4 @@
+import { formatClassificationCode } from "../../shared/classification-code";
 import { Button } from "@cxapp/ui/components/button";
 import { DialogFooter, DialogHeader, DialogTitle } from "@cxapp/ui/components/dialog";
 import { WorkspaceFormBanner } from "@cxapp/ui/workspace/upsert";
@@ -287,7 +288,7 @@ export function masterPayload(kind: "products" | "workOrders", payload: Purchase
 export function purchaseProductOption(record: PurchaseLookupRecord): PurchaseLookupOption {
   const label = record.name || record.code || record.id;
   return {
-    description: [record.hsnCode, record.unitName].filter(Boolean).join(" | "),
+    description: [formatClassificationCode(record.hsnCode, record.typeName), record.unitName].filter(Boolean).join(" | "),
     displayLabel: productLookupDisplayLabel(record),
     label,
     meta: record.code || "",

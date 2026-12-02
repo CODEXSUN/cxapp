@@ -1,3 +1,4 @@
+import { useBillingSettings } from "../settings";
 import { Button } from "@cxapp/ui/components/button";
 import { Dialog, DialogContent } from "@cxapp/ui/components/dialog";
 import {
@@ -29,13 +30,13 @@ import { QuotationAddressDialog, QuotationAddressField } from "./quotation-addre
 import type { useQuotationFormController } from "./quotation.form-controller";
 import { QuotationContactQuickForm } from "./quotation.form-section-1";
 import {
-  QuotationWorkOrderQuickForm,
   contactDraftFromRecord,
   masterDraftFromRecord,
   quotationCommonOption,
   quotationContactOption,
   quotationProductOption,
-  quotationWorkOrderOption
+  quotationWorkOrderOption,
+  QuotationWorkOrderQuickForm
 } from "./quotation.form-section-2";
 import { Field, QuotationItemsSection } from "./quotation.form-section-3";
 import { QuotationProductQuickForm, numericId } from "./quotation.form-section-4";
@@ -48,6 +49,7 @@ export function QuotationFormView({
 }: {
   model: ReturnType<typeof useQuotationFormController>;
 }) {
+  const billingSettings = useBillingSettings().data;
   const {
     contactsQuery,
     form,
@@ -57,8 +59,8 @@ export function QuotationFormView({
     applyContactAddresses,
     selectedContact,
     setEditingContact,
-    workOrdersQuery,
     masterSaveMutation,
+    workOrdersQuery,
     selectedWorkOrder,
     setEditingWorkOrder,
     itemDraft,
@@ -222,6 +224,16 @@ export function QuotationFormView({
                   />
                 </Field>
               ) : null}
+              {billingSettings?.customise.quotationCustomJobNo ? (
+                <Field label="Job No">
+                  <Textarea
+                    rows={4}
+                    maxLength={20000}
+                    value={form.customJobNo ?? ""}
+                    onChange={(event) => patch({ customJobNo: event.target.value })}
+                  />
+                </Field>
+              ) : null}
             </div>
             <div className="space-y-5">
               <Field label="Quotation number">
@@ -240,8 +252,9 @@ export function QuotationFormView({
                 <WorkspaceSelect
                   value={form.taxType}
                   options={[
-                    { label: "CGST + SGST", value: "cgst-sgst" },
-                    { label: "IGST", value: "igst" }
+                    { label: "With GST (CGST + SGST)", value: "cgst-sgst" },
+                    { label: "With GST (IGST)", value: "igst" },
+                    { label: "Without GST", value: "none" }
                   ]}
                   onValueChange={(taxType) => patch({ taxType: taxType as QuotationTaxType })}
                 />
@@ -261,6 +274,12 @@ export function QuotationFormView({
             sizeOptions={sizesQuery.data ?? []}
             sizesLoading={sizesQuery.isLoading}
             taxType={form.taxType}
+            finalDiscount={form.finalDiscount ?? ""}
+            onFinalDiscountChange={(finalDiscount) => patch({ finalDiscount })}
+            onItemDiscountChange={(index, discount) => {
+              patch({ items: form.items.map((item, i) => (i === index ? { ...item, discount } : item)) });
+              if (editingItemIndex === index) patchDraft({ discount });
+            }}
             roundOff={form.roundOff ?? ""}
             roundOffManual={roundOffManual}
             suggestedRoundOff={suggestedRoundOff}
@@ -390,7 +409,12 @@ export function QuotationFormView({
       toast.error("Add at least one item");
       return;
     }
-    const payload = { ...form, status };
+    const workOrderId = form.workOrderId ?? numericId(selectedWorkOrder?.record?.id);
+    if (settings.useWorkOrder && form.workOrderNo.trim() && !workOrderId) {
+      toast.error("Select a work order or create a new one.");
+      return;
+    }
+    const payload = { ...form, workOrderId, status };
     const validation = quotationSchema.safeParse(payload);
     if (!validation.success) {
       toast.error(validation.error.issues[0]?.message ?? "Complete the required quotation fields");
@@ -562,37 +586,6 @@ export function QuotationFormView({
           </DialogContent>
         </Dialog>
         <Dialog
-          open={Boolean(editingWorkOrder)}
-          onOpenChange={(open) => !open && setEditingWorkOrder(null)}
-        >
-          <DialogContent
-            className="rounded-md p-0 sm:max-w-3xl"
-            onInteractOutside={(event) => event.preventDefault()}
-          >
-            {editingWorkOrder ? (
-              <QuotationWorkOrderQuickForm
-                initialValue={masterDraftFromRecord(editingWorkOrder)}
-                loading={masterSaveMutation.isPending}
-                onCancel={() => setEditingWorkOrder(null)}
-                onSave={async (payload) => {
-                  const saved = await masterSaveMutation.mutateAsync({
-                    id: editingWorkOrder.id,
-                    kind: "workOrders",
-                    payload
-                  });
-                  await workOrdersQuery.refetch();
-                  patch({ workOrderNo: quotationWorkOrderOption(saved).value });
-                  setEditingWorkOrder(null);
-                  toast.success("Work order saved", {
-                    description: quotationWorkOrderOption(saved).label
-                  });
-                }}
-                title="Edit work order"
-              />
-            ) : null}
-          </DialogContent>
-        </Dialog>
-        <Dialog
           open={Boolean(editingAddressKind)}
           onOpenChange={(open) => !open && setEditingAddressKind(null)}
         >
@@ -633,6 +626,37 @@ export function QuotationFormView({
                   toast.success(`${kind === "billing" ? "Billing" : "Shipping"} address saved`);
                 }}
                 title="Edit contact"
+              />
+            ) : null}
+          </DialogContent>
+        </Dialog>
+        <Dialog
+          open={Boolean(editingWorkOrder)}
+          onOpenChange={(open) => !open && setEditingWorkOrder(null)}
+        >
+          <DialogContent
+            className="rounded-md p-0 sm:max-w-3xl"
+            onInteractOutside={(event) => event.preventDefault()}
+          >
+            {editingWorkOrder ? (
+              <QuotationWorkOrderQuickForm
+                initialValue={masterDraftFromRecord(editingWorkOrder)}
+                loading={masterSaveMutation.isPending}
+                onCancel={() => setEditingWorkOrder(null)}
+                onSave={async (payload) => {
+                  const saved = await masterSaveMutation.mutateAsync({
+                    id: editingWorkOrder.id,
+                    kind: "workOrders",
+                    payload
+                  });
+                  await workOrdersQuery.refetch();
+                  patch({ workOrderNo: quotationWorkOrderOption(saved).value });
+                  setEditingWorkOrder(null);
+                  toast.success("Work order saved", {
+                    description: quotationWorkOrderOption(saved).label
+                  });
+                }}
+                title="Edit work order"
               />
             ) : null}
           </DialogContent>

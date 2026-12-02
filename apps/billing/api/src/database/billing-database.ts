@@ -13,6 +13,8 @@ import { seedBillingTenantPermissions } from "../auth/tenant-permission.seed.js"
 import { env } from "../env.js";
 import {
   migrateQuotationModule,
+  migrateQuotationCustomisation,
+  quotationCustomisationMigration,
   quotationMigration
 } from "../modules/quotation/quotation.migration.js";
 import { seedQuotationModule } from "../modules/quotation/quotation.seed.js";
@@ -283,6 +285,13 @@ export const billingMigrationBatch: MigrationBatch<BillingDatabase> = {
       name: openingBalanceMigration.key,
       up: migrateOpeningBalances,
       version: 1
+    },
+    {
+      checksum: `${quotationCustomisationMigration.key}:v1`,
+      description: quotationCustomisationMigration.description,
+      name: quotationCustomisationMigration.key,
+      up: migrateQuotationCustomisation,
+      version: 1
     }
   ]
 };
@@ -307,6 +316,10 @@ export const billingTenantMigrations = [
   {
     description: openingBalanceMigration.description,
     name: openingBalanceMigration.key
+  },
+  {
+    description: quotationCustomisationMigration.description,
+    name: quotationCustomisationMigration.key
   }
 ] as const;
 

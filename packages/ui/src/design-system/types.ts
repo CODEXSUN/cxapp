@@ -8,7 +8,8 @@ export type DesignSystemVariantId =
   | "green"
   | "blue"
   | "purple"
-  | "graphite";
+  | "graphite"
+  | "silver";
 
 export type DesignSystemVariant = {
   id: DesignSystemVariantId;

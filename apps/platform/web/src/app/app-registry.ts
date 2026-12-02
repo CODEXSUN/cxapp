@@ -923,7 +923,7 @@ function commonMasterMenuGroups(
         ["Product Categories", "core.common.products.product-categories"],
         ["Product Types", "core.common.products.product-types"],
         ["Units", "core.common.products.units"],
-        ["HSN Codes", "core.common.products.hsn-codes"],
+        ["HSN code / SAC code", "core.common.products.hsn-codes"],
         ["Taxes", "core.common.products.taxes"],
         ["Brands", "core.common.products.brands"],
         ["Colours", "core.common.products.colours"],

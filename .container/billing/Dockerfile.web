@@ -2,15 +2,17 @@ ARG NODE_RUNTIME_VERSION
 ARG NGINX_BASE_IMAGE
 FROM node:${NODE_RUNTIME_VERSION}-bookworm-slim AS build
 
+WORKDIR /app
 ARG NPM_RUNTIME_VERSION
+RUN npm install --global --prefix /opt/cxapp-npm "npm@${NPM_RUNTIME_VERSION}" --no-audit --no-fund
+ENV PATH=/opt/cxapp-npm/bin:$PATH
+
 ARG DEFAULT_TENANT_NAME
 ARG DEV_AUTO_TENANT_LOGIN
 ENV DEFAULT_TENANT_NAME=$DEFAULT_TENANT_NAME
 ENV DEV_AUTO_TENANT_LOGIN=$DEV_AUTO_TENANT_LOGIN
 ENV NODE_ENV=development
 
-WORKDIR /app
-RUN npm install --global npm@${NPM_RUNTIME_VERSION}
 COPY package.json package-lock.json .npmrc tsconfig.json tsconfig.base.json turbo.json ./
 COPY tools ./tools
 COPY packages/framework ./packages/framework
@@ -44,6 +46,17 @@ RUN npm run build -w @cxapp/framework \
   && npm run build -w @cxapp/devkit-web \
   && npm run build -w @cxapp/platform-web \
   && npm run dependencies:check
+
+FROM node:${NODE_RUNTIME_VERSION}-bookworm-slim AS local-runtime
+ARG CXAPP_VERSION
+LABEL org.opencontainers.image.version="$CXAPP_VERSION"
+COPY .container/scripts/local-web.mjs /opt/cxapp-web/server.mjs
+COPY --from=build /app/dist/apps/platform/web /opt/cxapp-web/platform
+USER node
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=5 \
+  CMD node -e "fetch('http://127.0.0.1:8080/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+ENTRYPOINT ["node", "/opt/cxapp-web/server.mjs"]
 
 FROM ${NGINX_BASE_IMAGE} AS runtime
 

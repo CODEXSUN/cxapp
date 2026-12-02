@@ -1,3 +1,4 @@
+import { createDesignSystemInitScript } from "@cxapp/ui/design-system";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, loadEnv } from "vite";
@@ -40,7 +41,19 @@ export default defineConfig(({ command, mode }) => {
         "use-sync-external-store/shim/with-selector.js"
       ]
     },
-    plugins: [tailwindcss(), react()],
+    plugins: [
+      {
+        name: "cxapp-design-system-init",
+        transformIndexHtml: {
+          order: "pre",
+          handler: () => [
+            { tag: "script", children: createDesignSystemInitScript(), injectTo: "head-prepend" }
+          ]
+        }
+      },
+      tailwindcss(),
+      react()
+    ],
     resolve: {
       alias: {
         "@cxapp/billing-web/modules/reports": resolve(

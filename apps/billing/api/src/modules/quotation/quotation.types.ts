@@ -1,5 +1,5 @@
 export type QuotationStatus = "draft" | "confirmed" | "cancelled";
-export type QuotationTaxType = "cgst-sgst" | "igst";
+export type QuotationTaxType = "cgst-sgst" | "igst" | "none";
 
 export type QuotationContext = {
   companyId: number;
@@ -25,12 +25,14 @@ export type QuotationLineItemInput = {
   size?: string | undefined;
   sizeId: number | null;
   taxId: number | null;
+  discount?: string | undefined;
   taxRate: number;
   unit: string;
   unitId: number;
 };
 
 export type QuotationLineItem = QuotationLineItemInput & {
+  productTypeName?: string;
   cgstAmount: number;
   id: string;
   igstAmount: number;
@@ -78,6 +80,9 @@ export type Quotation = {
   lineNumber: number;
   notes: string;
   quotationNumber: string;
+  customJobNo?: string | undefined;
+  finalDiscount?: string | undefined;
+  finalDiscountAmount?: number;
   roundOff: number;
   salesLedger: string;
   shippingAddress: string;
@@ -111,6 +116,8 @@ export type QuotationSavePayload = {
   ledgerId: number | null;
   notes: string;
   quotationNumber: string;
+  customJobNo?: string | undefined;
+  finalDiscount?: string | undefined;
   roundOff?: number | undefined;
   salesLedger?: string | undefined;
   shippingAddress: string;

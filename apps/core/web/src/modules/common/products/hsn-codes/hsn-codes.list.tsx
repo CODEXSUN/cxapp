@@ -38,7 +38,7 @@ export function HsnCodesList({
           {String(row.original.code)}
         </button>
       ),
-      header: "Code"
+      header: "HSN code / SAC code"
     },
     { accessorKey: "description", header: "Description" },
     {
@@ -87,7 +87,7 @@ export function HsnCodesList({
     <WorkspaceTable
       columns={columns}
       data={records}
-      emptyState="No hsn codes found."
+      emptyState="No HSN or SAC codes found."
       isLoading={loading}
       minWidth="760px"
     />

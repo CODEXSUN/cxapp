@@ -91,7 +91,7 @@ export function ProductWorkspace() {
   return (
     <WorkspacePage
       title="Products"
-      description="Manage product classification, HSN, unit, tax, opening quantity, price, and lifecycle."
+      description="Manage product classification, HSN/SAC code, unit, tax, opening quantity, price, and lifecycle."
       actions={
         <div className="flex gap-2">
           <Button variant="outline" onClick={() => void query.refetch()}>

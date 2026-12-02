@@ -1,3 +1,4 @@
+import { classificationHeading, formatClassificationCode } from "../../shared/classification-code";
 import { Button } from "@cxapp/ui/components/button";
 import { Input } from "@cxapp/ui/components/input";
 import { cn } from "@cxapp/ui/lib/utils";
@@ -37,6 +38,9 @@ export function QuotationItemsSection({
   sizeOptions,
   sizesLoading,
   taxType,
+  finalDiscount,
+  onFinalDiscountChange,
+  onItemDiscountChange,
   roundOff,
   roundOffManual,
   suggestedRoundOff,
@@ -66,6 +70,9 @@ export function QuotationItemsSection({
   sizeOptions: QuotationLookupOption[];
   sizesLoading: boolean;
   taxType: QuotationTaxType;
+  finalDiscount: string;
+  onFinalDiscountChange: (value: string) => void;
+  onItemDiscountChange: (index: number, value: string) => void;
   roundOff: QuotationDecimalInput;
   roundOffManual: boolean;
   suggestedRoundOff: number;
@@ -92,8 +99,9 @@ export function QuotationItemsSection({
   const showDc = settings.useDc;
   const showColour = settings.useColour;
   const showSize = settings.useSize;
+  const withGst = taxType !== "none";
   const splitTax = taxType === "cgst-sgst";
-  const totals = computeQuotationTotals(items, taxType);
+  const totals = computeQuotationTotals(items, taxType, finalDiscount);
   const grandTotal = totals.amount + quotationDecimalValue(roundOff);
   const templateColumns = [
     ...(showPo ? ["minmax(6.5rem,0.7fr)"] : []),
@@ -104,6 +112,7 @@ export function QuotationItemsSection({
     ...(showSize ? ["minmax(7rem,0.8fr)"] : []),
     "minmax(6rem,0.7fr)",
     "minmax(7rem,0.7fr)",
+    ...(!withGst ? ["minmax(7rem,0.8fr)"] : []),
     "auto"
   ].join(" ");
 
@@ -255,6 +264,16 @@ export function QuotationItemsSection({
                   onChange={(event) => onDraftChange({ rate: event.target.value })}
                 />
               </Field>
+              {!withGst ? (
+                <Field label="Discount">
+                  <Input
+                    placeholder="2000 or 20%"
+                    maxLength={32}
+                    value={draft.discount ?? ""}
+                    onChange={(event) => onDraftChange({ discount: event.target.value })}
+                  />
+                </Field>
+              ) : null}
               <div className="flex items-end gap-2 pb-0.5">
                 <Button
                   className="h-11 rounded-md bg-blue-600 px-4 text-white shadow-sm hover:bg-blue-700"
@@ -289,16 +308,16 @@ export function QuotationItemsSection({
                   ...(showPo ? ["PO"] : []),
                   ...(showDc ? ["DC"] : []),
                   "Particulars",
-                  "HSN Code",
+                  classificationHeading(items),
                   ...(showColour ? ["Colour"] : []),
                   ...(showSize ? ["Size"] : []),
                   "Qty",
                   "Rate",
                   "Unit",
-                  "Taxable",
-                  "GST %",
-                  ...(splitTax ? ["CGST", "SGST"] : ["IGST"]),
-                  "Total",
+                  ...(!withGst ? ["Discount"] : []),
+                  withGst ? "Taxable" : "Amount",
+                  ...(withGst ? ["GST %", ...(splitTax ? ["CGST", "SGST"] : ["IGST"])] : []),
+                  ...(withGst ? ["Total"] : []),
                   "Action"
                 ].map((heading) => (
                   <th
@@ -332,7 +351,7 @@ export function QuotationItemsSection({
                       {[item.productName, item.description].filter(Boolean).join(" - ")}
                     </td>
                     <td className="border-r border-border/70 px-3 py-2 text-center">
-                      {item.hsnCode || "-"}
+                      {formatClassificationCode(item.hsnCode, item.productTypeName) || "-"}
                     </td>
                     {showColour ? (
                       <td className="border-r border-border/70 px-3 py-2">{item.colour || "-"}</td>
@@ -347,13 +366,27 @@ export function QuotationItemsSection({
                       {formatMoney(quotationDecimalValue(item.rate))}
                     </td>
                     <td className="border-r border-border/70 px-3 py-2">{item.unit || "Nos"}</td>
+                    {!withGst ? (
+                      <td className="border-r border-border/70 px-3 py-2 text-right">
+                        <Input
+                          aria-label={"Discount for item " + (index + 1)}
+                          className="min-w-24 text-right"
+                          maxLength={32}
+                          placeholder="2000 or 20%"
+                          value={item.discount ?? ""}
+                          onChange={(event) => onItemDiscountChange(index, event.target.value)}
+                        />
+                      </td>
+                    ) : null}
                     <td className="border-r border-border/70 px-3 py-2 text-right">
                       {formatMoney(line.taxableAmount)}
                     </td>
-                    <td className="border-r border-border/70 px-3 py-2 text-center">
-                      {item.taxRate}%
-                    </td>
-                    {splitTax ? (
+                    {withGst ? (
+                      <td className="border-r border-border/70 px-3 py-2 text-center">
+                        {item.taxRate}%
+                      </td>
+                    ) : null}
+                    {withGst && (splitTax ? (
                       <>
                         <td className="border-r border-border/70 px-3 py-2 text-right">
                           {formatMoney(line.cgstAmount)}
@@ -366,10 +399,12 @@ export function QuotationItemsSection({
                       <td className="border-r border-border/70 px-3 py-2 text-right">
                         {formatMoney(line.igstAmount)}
                       </td>
-                    )}
-                    <td className="border-r border-border/70 px-3 py-2 text-right font-semibold">
-                      {formatMoney(line.lineTotal)}
-                    </td>
+                    ))}
+                    {withGst ? (
+                      <td className="border-r border-border/70 px-3 py-2 text-right font-semibold">
+                        {formatMoney(line.lineTotal)}
+                      </td>
+                    ) : null}
                     <td className="px-2 py-2">
                       <div className="flex items-center justify-center gap-2">
                         <button
@@ -396,12 +431,12 @@ export function QuotationItemsSection({
                   <td
                     className="px-3 py-6 text-center text-sm text-muted-foreground"
                     colSpan={
-                      11 +
+                      9 +
                       (showPo ? 1 : 0) +
                       (showDc ? 1 : 0) +
                       (showColour ? 1 : 0) +
                       (showSize ? 1 : 0) +
-                      (splitTax ? 2 : 1)
+                      (withGst ? (splitTax ? 3 : 2) : 0)
                     }
                   >
                     Add quotation items to see them here.
@@ -413,8 +448,21 @@ export function QuotationItemsSection({
         </div>
         <div className="mt-6 flex justify-end">
           <div className="grid w-full max-w-[25rem] gap-3 text-sm">
-            <TotalRow label="Taxable amount" value={formatMoney(totals.taxableAmount)} />
-            <TotalRow label="GST total" value={formatMoney(totals.taxAmount)} />
+            <TotalRow label={withGst ? "Taxable amount" : "Subtotal"} value={formatMoney(totals.taxableAmount)} />
+            {withGst ? <TotalRow label="GST total" value={formatMoney(totals.taxAmount)} /> : null}
+            {!withGst ? (
+              <>
+                <Field label="Final discount">
+                  <Input
+                    placeholder="2000 or 20%"
+                    maxLength={32}
+                    value={finalDiscount}
+                    onChange={(event) => onFinalDiscountChange(event.target.value)}
+                  />
+                </Field>
+                <TotalRow label="Final discount amount" value={formatMoney(totals.finalDiscountAmount)} />
+              </>
+            ) : null}
             <RoundOffRow
               manual={roundOffManual}
               suggestedValue={suggestedRoundOff}

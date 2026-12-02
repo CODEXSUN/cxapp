@@ -196,7 +196,8 @@ function normalizeSettings(value: string | null): BillingSettings {
           ...defaultBillingSettings.customise.documentTitles,
           ...(parsed.customise?.documentTitles ?? {})
         },
-        printLanguage: "english"
+        printLanguage: "english",
+        quotationCustomJobNo: parsed.customise?.quotationCustomJobNo === true
       },
       printing: {
         ...defaultBillingSettings.printing,

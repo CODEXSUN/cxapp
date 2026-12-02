@@ -202,7 +202,61 @@ export function BillingSettingsWorkspace() {
                   onChange={(checked) => patchLayout({ [item.key]: checked })}
                 />
               ))}
+              <ToggleRow
+                checked={form.customise.quotationCustomJobNo ?? false}
+                label="Job No"
+                note="Show an optional multiline job number field on quotations."
+                onChange={(quotationCustomJobNo) => patchCustomise({ quotationCustomJobNo })}
+                badge="Client"
+              />
             </div>
+          </SettingsPanel>
+        )
+      },
+      {
+        label: "Print Customisation",
+        value: "print-customisation",
+        content: (
+          <SettingsPanel
+            title="Customer Addresses"
+            note="Custom labels apply to quotations, sales invoices, and export invoices."
+          >
+            <ToggleRow
+              checked={form.printing.addressMode === "billing_and_shipping"}
+              label="Show Ship To"
+              note="Show the shipping address on prints that use the shared address layout."
+              onChange={(showShipTo) =>
+                patchPrinting({ addressMode: showShipTo ? "billing_and_shipping" : "billing_only" })
+              }
+              badge="Client"
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="space-y-2 text-sm font-medium">
+                <span>Bill To label</span>
+                <Input
+                  maxLength={80}
+                  placeholder={
+                    form.printing.addressMode === "billing_only"
+                      ? "Consignee (Bill to)"
+                      : "Buyer (Bill to)"
+                  }
+                  value={form.printing.billToLabel ?? ""}
+                  onChange={(event) => patchPrinting({ billToLabel: event.target.value })}
+                />
+              </label>
+              <label className="space-y-2 text-sm font-medium">
+                <span>Ship To label</span>
+                <Input
+                  maxLength={80}
+                  placeholder="Buyer (Ship to)"
+                  value={form.printing.shipToLabel ?? ""}
+                  onChange={(event) => patchPrinting({ shipToLabel: event.target.value })}
+                />
+              </label>
+            </div>
+            <p className="text-sm text-muted-foreground">
+              Leave a label blank to use the document’s default.
+            </p>
           </SettingsPanel>
         )
       },
@@ -235,29 +289,6 @@ export function BillingSettingsWorkspace() {
               onChange={(printQrAccountDetails) => patchPrinting({ printQrAccountDetails })}
               badge="Client"
             />
-            <label className="block rounded-md border border-border/70 bg-background p-4">
-              <span className="text-sm font-semibold">Customer address layout</span>
-              <span className="mt-1 block text-sm text-muted-foreground">
-                Choose whether documents print billing only, or both billing and shipping addresses.
-              </span>
-              <div className="mt-3">
-                <WorkspaceSelect
-                  options={[
-                    {
-                      label: "Billing only ? document details on the right",
-                      value: "billing_only"
-                    },
-                    { label: "Billing and shipping", value: "billing_and_shipping" }
-                  ]}
-                  value={form.printing.addressMode}
-                  onValueChange={(addressMode) =>
-                    patchPrinting({
-                      addressMode: addressMode as "billing_only" | "billing_and_shipping"
-                    })
-                  }
-                />
-              </div>
-            </label>
             <label className="block rounded-md border border-border/70 bg-background p-4">
               <span className="text-sm font-semibold">Default terms</span>
               <span className="mt-1 block text-sm text-muted-foreground">

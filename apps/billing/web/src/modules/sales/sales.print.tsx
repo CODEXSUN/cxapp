@@ -1,3 +1,4 @@
+import { classificationHeading, formatClassificationCode } from "../../shared/classification-code";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { WorkspacePrintSheet } from "@cxapp/ui/workspace/print";
@@ -20,6 +21,7 @@ import {
   BillingDocumentHeader,
   useBillingDocumentTitle,
   useBillingSettings,
+  resolveBillingPrintAddresses,
   resolveBillingPrintTerms
 } from "../settings";
 import { useSaleRecord } from "./sales.hooks";
@@ -157,7 +159,9 @@ export function SalePrintDocument({ copy, sale }: { copy: SalePrintCopy; sale: S
   const billingSettings = useBillingSettings().data;
   const documentTitle = useBillingDocumentTitle("sales");
   const company = useCompanyBranding(sale.companyId).company;
-  const addressMode = billingSettings?.printing.addressMode ?? "billing_and_shipping";
+  const { addressMode, billToLabel, shipToLabel } = resolveBillingPrintAddresses(
+    billingSettings?.printing
+  );
   const showPo = billingSettings?.layout.usePo ?? false;
   const showDc = billingSettings?.layout.useDc ?? false;
   const showColour = billingSettings?.layout.useColour ?? false;
@@ -199,6 +203,8 @@ export function SalePrintDocument({ copy, sale }: { copy: SalePrintCopy; sale: S
           pageIndex={pageIndex}
           pageCount={pages.length}
           addressMode={addressMode}
+          billToLabel={billToLabel}
+          shipToLabel={shipToLabel}
           bankAccount={primaryBankAccount}
           billingAddress={billingAddress}
           shippingAddress={shippingAddress}
@@ -226,6 +232,8 @@ function SalePrintPage({
   pageIndex,
   pageCount,
   addressMode,
+  billToLabel,
+  shipToLabel,
   bankAccount,
   billingAddress,
   shippingAddress,
@@ -247,6 +255,8 @@ function SalePrintPage({
   pageIndex: number;
   pageCount: number;
   addressMode: "billing_only" | "billing_and_shipping";
+  billToLabel: string;
+  shipToLabel: string;
   bankAccount: CompanyRecord["bankAccounts"][number] | null;
   billingAddress: { address: string; state: string };
   shippingAddress: { address: string; state: string };
@@ -269,7 +279,7 @@ function SalePrintPage({
     ...(showPo ? ["PO"] : []),
     ...(showDc ? ["DC"] : []),
     "Particulars",
-    "HSN Code",
+    classificationHeading(sale.items),
     "Qty",
     "Rate",
     "Taxable",
@@ -320,7 +330,7 @@ function SalePrintPage({
         >
           <div className="min-h-[5rem] px-1.5 py-1">
             <div className="font-medium">
-              {addressMode === "billing_only" ? "Consignee (Bill to)" : "Buyer (Bill to)"}
+              {billToLabel}
             </div>
             <div className="mt-1 text-[11px] font-semibold tracking-wide">
               M/s. {sale.customerName}
@@ -337,7 +347,7 @@ function SalePrintPage({
           </div>
           {addressMode === "billing_and_shipping" ? (
             <div className="min-h-[5rem] border-l border-slate-300 px-1.5 py-1">
-              <div className="font-medium">Buyer (Ship to)</div>
+              <div className="font-medium">{shipToLabel}</div>
               <div className="mt-1 text-[11px] font-semibold tracking-wide">
                 M/s. {sale.customerName}
               </div>
@@ -538,7 +548,7 @@ function SalePrintItemRow({
         ) : null}
       </td>
       <td className="whitespace-nowrap border-r border-slate-300 px-1 text-center">
-        {hasDisplayValue(item.hsnCode) ? item.hsnCode : ""}
+        {formatClassificationCode(item.hsnCode, item.productTypeName)}
       </td>
       <td className="border-r border-slate-300 px-1 text-center">{item.quantity}</td>
       <td className="border-r border-slate-300 px-1 text-right">{money(item.rate)}</td>

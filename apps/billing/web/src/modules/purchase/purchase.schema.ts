@@ -11,6 +11,7 @@ export const purchaseLineSchema = z.object({
   colourId: z.number().int().positive().nullable(),
   dcNo: z.string(),
   description: z.string().trim(),
+  productTypeName: z.string().optional(),
   hsnCode: z.string(),
   hsnCodeId: z.number().int().positive().nullable(),
   poNo: z.string(),

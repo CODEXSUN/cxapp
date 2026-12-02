@@ -539,7 +539,8 @@ export function useSalesFormController({
   function applyProductSelection(value: string, option?: SaleLookupOption | null) {
     const record = option?.record;
     patchDraft({
-      hsnCode: record?.hsnCode ?? itemDraft.hsnCode,
+      productTypeName: record?.typeName ?? "",
+      hsnCode: record?.hsnCode ?? "",
       hsnCodeId: numericId(record?.hsnCodeId),
       productId: numericId(record?.id),
       productName: option?.label ?? value,

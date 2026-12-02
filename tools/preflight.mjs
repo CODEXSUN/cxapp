@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { createServer } from "node:net";
 import { pathToFileURL } from "node:url";
+
+import { loadDotEnv, parseRequiredPort } from "./dev-env.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const app = process.argv[2];
@@ -44,7 +46,7 @@ if (!app || !apps[app]) {
 }
 
 const config = apps[app];
-const env = loadDotEnv();
+const env = loadDotEnv(root);
 const port = parseRequiredPort(env[config.envKey], config.envKey);
 const host = config.host;
 
@@ -91,54 +93,6 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, () => {
     stopChild(child, signal);
   });
-}
-
-function loadDotEnv() {
-  const envPath = resolve(root, ".env");
-
-  if (!existsSync(envPath)) {
-    return {};
-  }
-
-  return Object.fromEntries(
-    readFileSync(envPath, "utf8")
-      .split(/\r?\n/)
-      .map((line) => line.match(/^\s*([^#=]+?)\s*=\s*(.*?)\s*$/))
-      .filter(Boolean)
-      .map((match) => [match[1].trim(), parseEnvValue(match[2])])
-  );
-}
-
-function parseEnvValue(value) {
-  const trimmed = String(value ?? "").trim();
-
-  if (!trimmed) {
-    return "";
-  }
-
-  const quote = trimmed[0];
-
-  if ((quote === '"' || quote === "'") && trimmed.endsWith(quote)) {
-    return trimmed.slice(1, -1);
-  }
-
-  return trimmed.replace(/\s+#.*$/, "").trim();
-}
-
-function parseRequiredPort(value, envKey) {
-  const raw = String(value ?? "").trim();
-  if (!raw) {
-    console.error(`  x Missing required port configuration: ${envKey}`);
-    process.exit(1);
-  }
-
-  const port = Number(raw);
-  if (!Number.isInteger(port) || port <= 0) {
-    console.error(`  x Invalid port configuration for ${envKey}: ${raw}`);
-    process.exit(1);
-  }
-
-  return port;
 }
 
 function ensurePlatformApiDependencies() {

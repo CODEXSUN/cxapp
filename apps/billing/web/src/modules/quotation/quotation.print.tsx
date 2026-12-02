@@ -1,3 +1,5 @@
+import { classificationHeading, formatClassificationCode } from "../../shared/classification-code";
+import { defaultBillingGstDeclaration } from "../settings/settings.types";
 import { useEffect, useRef } from "react";
 import { WorkspacePrintSheet } from "@cxapp/ui/workspace/print";
 import { ArrowLeft, Printer, RefreshCw } from "lucide-react";
@@ -18,6 +20,7 @@ import {
   BillingDocumentHeader,
   useBillingDocumentTitle,
   useBillingSettings,
+  resolveBillingPrintAddresses,
   resolveBillingPrintTerms
 } from "../settings";
 import { useQuotationRecord } from "./quotation.hooks";
@@ -102,7 +105,9 @@ export function QuotationPrintDocument({
   const documentTitle = useBillingDocumentTitle("quotation");
   const company = useCompanyBranding(quotation.companyId).company;
   const layout = billingSettings?.layout;
-  const addressMode = billingSettings?.printing.addressMode ?? "billing_and_shipping";
+  const { addressMode, billToLabel, shipToLabel } = resolveBillingPrintAddresses(
+    billingSettings?.printing
+  );
   const primaryBankAccount =
     billingSettings?.printing.printAccountNumber === true
       ? (company?.bankAccounts.find(
@@ -114,8 +119,12 @@ export function QuotationPrintDocument({
   const showColour = layout?.useColour ?? false;
   const showSize = layout?.useSize ?? false;
   const showWorkOrder = layout?.useWorkOrder ?? true;
+  const showCustomJobNo = billingSettings?.customise.quotationCustomJobNo === true;
   const pages = paginateBillingPrintItems(quotation.items);
-  const terms = resolveBillingPrintTerms(billingSettings, "quotation", quotation.terms);
+  const resolvedTerms = resolveBillingPrintTerms(billingSettings, "quotation", quotation.terms);
+  const terms = quotation.taxType === "none"
+    ? resolvedTerms.replace(defaultBillingGstDeclaration, "").trim()
+    : resolvedTerms;
 
   return (
     <WorkspacePrintSheet className="billing-print-document">
@@ -130,12 +139,15 @@ export function QuotationPrintDocument({
           pageIndex={pageIndex}
           pageCount={pages.length}
           addressMode={addressMode}
+          billToLabel={billToLabel}
+          shipToLabel={shipToLabel}
           bankAccount={primaryBankAccount}
           showColour={showColour}
           showDc={showDc}
           showPo={showPo}
           showSize={showSize}
           showWorkOrder={showWorkOrder}
+          showCustomJobNo={showCustomJobNo}
           terms={terms}
           quotation={quotation}
         />
@@ -153,12 +165,15 @@ function QuotationPrintPage({
   pageIndex,
   pageCount,
   addressMode,
+  billToLabel,
+  shipToLabel,
   bankAccount,
   showColour,
   showDc,
   showPo,
   showSize,
   showWorkOrder,
+  showCustomJobNo,
   terms,
   quotation
 }: {
@@ -170,15 +185,19 @@ function QuotationPrintPage({
   pageIndex: number;
   pageCount: number;
   addressMode: "billing_only" | "billing_and_shipping";
+  billToLabel: string;
+  shipToLabel: string;
   bankAccount: CompanyRecord["bankAccounts"][number] | null;
   showColour: boolean;
   showDc: boolean;
   showPo: boolean;
   showSize: boolean;
   showWorkOrder: boolean;
+  showCustomJobNo: boolean;
   terms: string;
   quotation: Quotation;
 }) {
+  const withGst = quotation.taxType !== "none";
   const splitTax = quotation.taxType === "cgst-sgst";
   const blankLines = getBillingPrintDummyLineCount(
     items.map(({ item }) => quotationPrintParticulars(item, showColour, showSize))
@@ -188,13 +207,10 @@ function QuotationPrintPage({
     ...(showPo ? ["PO"] : []),
     ...(showDc ? ["DC"] : []),
     "Particulars",
-    "HSN Code",
+    classificationHeading(quotation.items),
     "Qty",
     "Rate",
-    "Taxable",
-    "GST %",
-    "GST TAX",
-    "Total"
+    ...(withGst ? ["Taxable", "GST %", "GST TAX", "Total"] : ["Discount", "Amount"])
   ];
 
   return (
@@ -215,11 +231,15 @@ function QuotationPrintPage({
           </div>
         </header>
 
-        <BillingDocumentHeader />
+        <BillingDocumentHeader showGstin={withGst} />
 
         {addressMode === "billing_and_shipping" ? (
           <section className="space-y-1 border-b border-slate-300 px-1.5 py-1.5 text-[10px]">
-            <QuotationDocumentDetails quotation={quotation} showWorkOrder={showWorkOrder} />
+            <QuotationDocumentDetails
+              quotation={quotation}
+              showWorkOrder={showWorkOrder}
+              showCustomJobNo={showCustomJobNo}
+            />
           </section>
         ) : null}
 
@@ -230,25 +250,29 @@ function QuotationPrintPage({
         >
           <div className="px-1.5 py-1.5">
             <div className="font-medium">
-              {addressMode === "billing_only" ? "Consignee (Bill to)" : "Buyer (Bill to)"}
+              {billToLabel}
             </div>
             <QuotationBuyerAddress
               address={quotation.billingAddressDetails}
-              gstin={quotation.customerGstin}
+              gstin={withGst ? quotation.customerGstin : null}
               name={quotation.customerName}
             />
           </div>
           <div className="border-l border-slate-300 px-1.5 py-1.5">
             {addressMode === "billing_only" ? (
               <div className="space-y-1">
-                <QuotationDocumentDetails quotation={quotation} showWorkOrder={showWorkOrder} />
+                <QuotationDocumentDetails
+                  quotation={quotation}
+                  showWorkOrder={showWorkOrder}
+                  showCustomJobNo={showCustomJobNo}
+                />
               </div>
             ) : (
               <>
-                <div className="font-medium">Buyer (Ship to)</div>
+                <div className="font-medium">{shipToLabel}</div>
                 <QuotationBuyerAddress
                   address={quotation.shippingAddressDetails}
-                  gstin={quotation.customerGstin}
+                  gstin={withGst ? quotation.customerGstin : null}
                   name={quotation.customerName}
                 />
               </>
@@ -262,13 +286,17 @@ function QuotationPrintPage({
               <col className="w-[4.5%]" />
               {showPo ? <col className="w-[7%]" /> : null}
               {showDc ? <col className="w-[7%]" /> : null}
-              <col className="w-[39%]" />
+              <col className={withGst ? "w-[39%]" : "w-[55%]"} />
               <col className="w-[9%]" />
               <col className="w-[6%]" />
               <col className="w-[8%]" />
               <col className="w-[9%]" />
-              <col className="w-[7%]" />
-              <col className="w-[9%]" />
+              {withGst ? (
+                <>
+                  <col className="w-[7%]" />
+                  <col className="w-[9%]" />
+                </>
+              ) : null}
               <col className="w-[10%]" />
             </colgroup>
             <thead>
@@ -289,6 +317,7 @@ function QuotationPrintPage({
                   items={quotation.items.slice(0, items[0]?.index ?? 0)}
                   label="Carried forward"
                   leadingColumnCount={3 + Number(showPo) + Number(showDc)}
+                  withGst={withGst}
                   showContinuation={false}
                 />
               ) : null}
@@ -302,6 +331,7 @@ function QuotationPrintPage({
                   showDc={showDc}
                   showPo={showPo}
                   showSize={showSize}
+                  withGst={withGst}
                 />
               ))}
               {Array.from({ length: blankLines }).map((_, index) => (
@@ -314,11 +344,13 @@ function QuotationPrintPage({
                 <QuotationPrintTotalRow
                   quotation={quotation}
                   leadingColumnCount={3 + Number(showPo) + Number(showDc)}
+                  withGst={withGst}
                 />
               ) : (
                 <QuotationPrintPageTotalRow
                   items={items.map(({ item }) => item)}
                   leadingColumnCount={3 + Number(showPo) + Number(showDc)}
+                  withGst={withGst}
                 />
               )}
             </tbody>
@@ -335,8 +367,11 @@ function QuotationPrintPage({
                   {bankAccount ? <QuotationPrintBankDetails bankAccount={bankAccount} /> : null}
                 </div>
                 <div className="text-[9px]">
-                  <PrintTotal label="Taxable Value" value={money(quotation.subtotal)} />
-                  {splitTax ? (
+                  <PrintTotal
+                    label={withGst ? "Taxable Value" : "Subtotal"}
+                    value={money(quotation.subtotal)}
+                  />
+                  {withGst && (splitTax ? (
                     <>
                       <PrintTotal
                         label="Total CGST"
@@ -353,8 +388,13 @@ function QuotationPrintPage({
                     </>
                   ) : (
                     <PrintTotal label="Total IGST" value={money(quotation.taxAmount)} />
-                  )}
-                  <PrintTotal label="Total GST" value={money(quotation.taxAmount)} />
+                  ))}
+                  {withGst ? (
+                    <PrintTotal label="Total GST" value={money(quotation.taxAmount)} />
+                  ) : null}
+                  {!withGst && (quotation.finalDiscountAmount ?? 0) > 0 ? (
+                    <PrintTotal label={"Final discount (" + quotation.finalDiscount + ")"} value={money(quotation.finalDiscountAmount ?? 0)} />
+                  ) : null}
                   <PrintTotal
                     borderBottom={false}
                     label="Round Off"
@@ -398,7 +438,8 @@ function QuotationPrintItemRow({
   showColour,
   showDc,
   showPo,
-  showSize
+  showSize,
+  withGst
 }: {
   item: Quotation["items"][number];
   index: number;
@@ -407,6 +448,7 @@ function QuotationPrintItemRow({
   showDc: boolean;
   showPo: boolean;
   showSize: boolean;
+  withGst: boolean;
 }) {
   const { primary: primaryParticulars, variant: variantParticulars } = quotationPrintParticulars(
     item,
@@ -431,13 +473,18 @@ function QuotationPrintItemRow({
           <div className="pl-2 text-[9px] leading-[10px]">{variantParticulars}</div>
         ) : null}
       </td>
-      <td className="border-r border-slate-300 px-1 text-center">{item.hsnCode || "-"}</td>
+      <td className="border-r border-slate-300 px-1 text-center">{formatClassificationCode(item.hsnCode, item.productTypeName) || "-"}</td>
       <td className="border-r border-slate-300 px-1 text-center">{item.quantity}</td>
       <td className="border-r border-slate-300 px-1 text-right">{money(item.rate)}</td>
+      {!withGst ? <td className="border-r border-slate-300 px-1 text-right">{item.discount || "—"}</td> : null}
       <td className="border-r border-slate-300 px-1 text-right">{money(item.taxableAmount)}</td>
-      <td className="border-r border-slate-300 px-1 text-center">{item.taxRate}%</td>
-      <td className="border-r border-slate-300 px-1 text-right">{money(item.taxAmount)}</td>
-      <td className="px-1 text-right">{money(item.lineTotal)}</td>
+      {withGst ? (
+        <>
+          <td className="border-r border-slate-300 px-1 text-center">{item.taxRate}%</td>
+          <td className="border-r border-slate-300 px-1 text-right">{money(item.taxAmount)}</td>
+        </>
+      ) : null}
+      {withGst ? <td className="px-1 text-right">{money(item.lineTotal)}</td> : null}
     </tr>
   );
 }
@@ -470,10 +517,12 @@ function QuotationPrintBlankRow({ columnCount }: { columnCount: number }) {
 
 function QuotationPrintTotalRow({
   leadingColumnCount,
-  quotation
+  quotation,
+  withGst
 }: {
   leadingColumnCount: number;
   quotation: Quotation;
+  withGst: boolean;
 }) {
   return (
     <tr className="border-t border-slate-300 font-semibold">
@@ -487,14 +536,19 @@ function QuotationPrintTotalRow({
         {quotation.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)}
       </td>
       <td className="border-r border-slate-300 px-1.5 py-1.5" />
+      {!withGst ? <td className="border-r border-slate-300 px-1.5 py-1.5" /> : null}
       <td className="border-r border-slate-300 px-1.5 py-1.5 text-right">
         {money(quotation.subtotal)}
       </td>
-      <td className="border-r border-slate-300 px-1.5 py-1.5" />
-      <td className="border-r border-slate-300 px-1.5 py-1.5 text-right">
-        {money(quotation.taxAmount)}
-      </td>
-      <td className="px-1.5 py-1.5 text-right">{money(quotation.amount)}</td>
+      {withGst ? (
+        <>
+          <td className="border-r border-slate-300 px-1.5 py-1.5" />
+          <td className="border-r border-slate-300 px-1.5 py-1.5 text-right">
+            {money(quotation.taxAmount)}
+          </td>
+        </>
+      ) : null}
+      {withGst ? <td className="px-1.5 py-1.5 text-right">{money(quotation.amount)}</td> : null}
     </tr>
   );
 }
@@ -503,12 +557,14 @@ function QuotationPrintPageTotalRow({
   items,
   label = "Page total",
   leadingColumnCount,
-  showContinuation = true
+  showContinuation = true,
+  withGst
 }: {
   items: Quotation["items"];
   label?: string;
   leadingColumnCount: number;
   showContinuation?: boolean;
+  withGst: boolean;
 }) {
   const quantity = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
   const taxableAmount = items.reduce((sum, item) => sum + Number(item.taxableAmount || 0), 0);
@@ -523,16 +579,21 @@ function QuotationPrintPageTotalRow({
         </td>
         <td className="border-r border-slate-300 px-1 py-1 text-center">{quantity}</td>
         <td className="border-r border-slate-300 px-1 py-1" />
+        {!withGst ? <td className="border-r border-slate-300 px-1 py-1" /> : null}
         <td className="border-r border-slate-300 px-1 py-1 text-right">{money(taxableAmount)}</td>
-        <td className="border-r border-slate-300 px-1 py-1" />
-        <td className="border-r border-slate-300 px-1 py-1 text-right">{money(taxAmount)}</td>
-        <td className="px-1 py-1 text-right">{money(lineTotal)}</td>
+        {withGst ? (
+          <>
+            <td className="border-r border-slate-300 px-1 py-1" />
+            <td className="border-r border-slate-300 px-1 py-1 text-right">{money(taxAmount)}</td>
+          </>
+        ) : null}
+        {withGst ? <td className="px-1 py-1 text-right">{money(lineTotal)}</td> : null}
       </tr>
       {showContinuation ? (
         <tr>
           <td
             className="border-t border-slate-300 px-1 py-1 text-right font-semibold"
-            colSpan={leadingColumnCount + 6}
+            colSpan={leadingColumnCount + (withGst ? 6 : 4)}
           >
             To be continued...
           </td>
@@ -546,7 +607,7 @@ function PrintPair({ children, label }: { children: string; label: string }) {
   return (
     <div className="grid grid-cols-[5rem_1fr] gap-x-2">
       <span>{label}</span>
-      <span className="font-semibold">{children}</span>
+      <span className="whitespace-pre-wrap break-words font-semibold">{children}</span>
     </div>
   );
 }
@@ -557,7 +618,7 @@ function QuotationBuyerAddress({
   name
 }: {
   address: QuotationAddressDetails;
-  gstin: string;
+  gstin: string | null;
   name: string;
 }) {
   return (
@@ -566,7 +627,7 @@ function QuotationBuyerAddress({
       <div>{address.addressLine1 || "-"}</div>
       <div>{address.addressLine2 || "-"}</div>
       <div>{quotationLocationLine(address)}</div>
-      <div>GSTIN/UIN : {gstin || "-"}</div>
+      {gstin !== null ? <div>GSTIN/UIN : {gstin || "-"}</div> : null}
       <div>
         State : {address.stateName || "-"}, Code : {address.stateCode || "-"}
       </div>
@@ -586,10 +647,12 @@ function quotationLocationLine(address: QuotationAddressDetails) {
 
 function QuotationDocumentDetails({
   quotation,
-  showWorkOrder
+  showWorkOrder,
+  showCustomJobNo
 }: {
   quotation: Quotation;
   showWorkOrder: boolean;
+  showCustomJobNo: boolean;
 }) {
   return (
     <>
@@ -597,6 +660,9 @@ function QuotationDocumentDetails({
       <PrintPair label="Date:">{formatDate(quotation.date)}</PrintPair>
       {showWorkOrder ? (
         <PrintPair label="Work Order No:">{quotation.workOrderNo || "-"}</PrintPair>
+      ) : null}
+      {showCustomJobNo ? (
+        <PrintPair label="Job No:">{quotation.customJobNo || "-"}</PrintPair>
       ) : null}
     </>
   );

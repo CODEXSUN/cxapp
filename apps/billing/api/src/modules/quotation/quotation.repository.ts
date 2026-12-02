@@ -90,6 +90,7 @@ export class QuotationRepository {
           AND (${customer}='all' OR LOWER(customer.name)=${customer})
           AND (${search}='%%' OR s.quotation_number LIKE ${search} OR customer.name LIKE ${search}
             OR COALESCE(work_order.code,'') LIKE ${search}
+            OR COALESCE(s.custom_job_no,'') LIKE ${search}
             OR DATE_FORMAT(s.quotation_date,'%Y-%m-%d') LIKE ${search}
             OR s.status LIKE ${search} OR CAST(s.amount AS CHAR) LIKE ${search})
       `.execute(database)
@@ -367,13 +368,14 @@ export class QuotationRepository {
         INSERT INTO billing_quotations (
           uuid, company_id, financial_year_id, line_number, quotation_number, customer_id,
           billing_address_id, shipping_address_id, work_order_id, ledger_id, tax_type,
-          currency_id, quotation_date, subtotal, tax_amount, round_off, amount, terms, notes, status
+          currency_id, quotation_date, subtotal, tax_amount, round_off, amount, terms, notes, status, final_discount, custom_job_no
         ) VALUES (
           ${uuid}, ${input.companyId}, ${input.financialYearId}, ${lineNumber}, ${input.quotationNumber},
           ${input.customerId}, ${input.billingAddressId}, ${input.shippingAddressId},
           ${input.workOrderId}, ${input.ledgerId}, ${input.taxType ?? "cgst-sgst"},
           ${input.currencyId}, ${input.date}, ${totals.subtotal}, ${totals.taxAmount},
-          ${input.roundOff ?? 0}, ${totals.amount}, ${input.terms ?? ""}, ${input.notes}, ${input.status}
+          ${input.roundOff ?? 0}, ${totals.amount}, ${input.terms ?? ""}, ${input.notes}, ${input.status},
+          ${input.finalDiscount ?? ""}, ${input.customJobNo ?? ""}
         )
       `.execute(transaction);
           const quotationId = Number(inserted.insertId);
@@ -409,7 +411,8 @@ export class QuotationRepository {
           tax_type = ${input.taxType ?? "cgst-sgst"}, currency_id = ${input.currencyId},
           quotation_date = ${input.date}, subtotal = ${totals.subtotal}, tax_amount = ${totals.taxAmount},
           round_off = ${input.roundOff ?? 0}, amount = ${totals.amount}, terms = ${input.terms ?? ""},
-          notes = ${input.notes}, status = ${input.status}, updated_at = CURRENT_TIMESTAMP(3)
+          notes = ${input.notes}, status = ${input.status},
+          final_discount = ${input.finalDiscount ?? ""}, custom_job_no = ${input.customJobNo ?? ""}, updated_at = CURRENT_TIMESTAMP(3)
         WHERE id = ${existing.id}
       `.execute(transaction);
       await sql`DELETE FROM billing_quotation_items WHERE quotation_id = ${existing.id}`.execute(
@@ -546,6 +549,11 @@ export class QuotationRepository {
       lineNumber: row.line_number,
       notes: row.notes ?? "",
       roundOff: money(row.round_off),
+      customJobNo: row.custom_job_no ?? "",
+      finalDiscount: row.final_discount,
+      finalDiscountAmount: row.final_discount
+        ? money(money(row.subtotal) + money(row.tax_amount) + money(row.round_off) - money(row.amount))
+        : 0,
       salesLedger: row.ledger_name ?? "",
       shippingAddress: formatAddress(row, "shipping"),
       shippingAddressDetails: addressDetails(row, "shipping"),

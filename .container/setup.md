@@ -12,7 +12,7 @@ development-only.
 - Repository path: `/home/cxapp`
 - Branch: `main`
 - Docker network: `cxapp-network`
-- Runtime versions: Node.js `26.5.0` and npm `12.0.1` inside the application images
+- Runtime versions: Node.js `26.13.1` and npm `12.2.3` inside the application images
 - Deployment command: `bash setup.sh`
 - Update readiness check: `bash update.sh --check`
 - Guarded source update: `bash update.sh`

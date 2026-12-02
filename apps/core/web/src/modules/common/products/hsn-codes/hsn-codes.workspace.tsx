@@ -43,10 +43,10 @@ export function HsnCodesWorkspace() {
   const saveMutation = useMutation({
     mutationFn: (payload: HsnCodesSavePayload) =>
       editing ? updateHsnCodes(editing.id, payload) : createHsnCodes(payload),
-    onError: showError("Unable to save hsn code"),
+    onError: showError("Unable to save HSN code / SAC code"),
     onSuccess: async (record) => {
       await queryClient.invalidateQueries({ queryKey: hsnCodesQueryKey });
-      toast.success(`HSN code ${editing ? "updated" : "created"}`, {
+      toast.success(`HSN code / SAC code ${editing ? "updated" : "created"}`, {
         description: String(record.code)
       });
       setEditing(undefined);
@@ -59,15 +59,15 @@ export function HsnCodesWorkspace() {
         : type === "restore"
           ? activateHsnCodes(record.id)
           : deactivateHsnCodes(record.id),
-    onError: showError("Unable to update hsn code"),
+    onError: showError("Unable to update HSN code / SAC code"),
     onSuccess: async (record, action) => {
       await queryClient.invalidateQueries({ queryKey: hsnCodesQueryKey });
       toast.success(
         action.type === "force-delete"
-          ? "HSN code force deleted"
+          ? "HSN code / SAC code force deleted"
           : action.type === "restore"
-            ? "HSN code restored"
-            : "HSN code suspended",
+            ? "HSN code / SAC code restored"
+            : "HSN code / SAC code suspended",
         { description: String(record.code) }
       );
       setPendingAction(null);
@@ -105,13 +105,13 @@ export function HsnCodesWorkspace() {
           </Button>
           <Button className="h-9 rounded-md" onClick={() => setEditing(null)} type="button">
             <Plus className="size-4" />
-            New hsn code
+            New HSN code / SAC code
           </Button>
         </div>
       }
-      description="Manage hsn codes for the current tenant database."
+      description="Manage HSN and SAC codes for the current tenant database."
       technicalName="page.common.products.hsn-codes.list"
-      title="HSN Codes"
+      title="HSN code / SAC code"
     >
       <WorkspaceFilters
         filterOptions={[
@@ -128,7 +128,7 @@ export function HsnCodesWorkspace() {
           setSearch(value);
           setPage(1);
         }}
-        searchPlaceholder="Search hsn codes"
+        searchPlaceholder="Search HSN code / SAC code"
         searchValue={search}
       />
       <HsnCodesList
@@ -143,7 +143,7 @@ export function HsnCodesWorkspace() {
         page={currentPage}
         rowsPerPage={rowsPerPage}
         showingLabel={buildShowingLabel(currentPage, rowsPerPage, filtered.length)}
-        singularLabel="hsn code"
+        singularLabel="HSN code / SAC code"
         totalCount={filtered.length}
         totalPages={totalPages}
         onNextPage={() => setPage((value) => Math.min(totalPages, value + 1))}
@@ -188,7 +188,7 @@ function HsnCodesActionDialog({
     <AlertDialog open={action !== null} onOpenChange={(open) => !open && onCancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{verb} hsn code?</AlertDialogTitle>
+          <AlertDialogTitle>{verb} HSN code / SAC code?</AlertDialogTitle>
           <AlertDialogDescription>
             {destructive
               ? `${String(action?.record.code ?? "This record")} will be permanently removed.`

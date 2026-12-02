@@ -119,7 +119,7 @@ export function PurchaseProductQuickForm({
     }[kind];
     await query.refetch();
     toast.success(
-      `${kind === "productCategories" ? "Product category" : kind === "hsnCodes" ? "HSN code" : kind === "units" ? "Unit" : "GST tax rate"} saved`,
+      `${kind === "productCategories" ? "Product category" : kind === "hsnCodes" ? "HSN code / SAC code" : kind === "units" ? "Unit" : "GST tax rate"} saved`,
       { description: value }
     );
     return kind === "taxes" ? { ...created, name: taxRateLabel(created) } : created;
@@ -184,11 +184,11 @@ export function PurchaseProductQuickForm({
           }
         />
         <ProductPopupLookup
-          label="HSN code"
+          label="HSN code / SAC code"
           loading={hsnCodesQuery.isLoading}
           options={hsnOptions}
           value={form.hsnCodeId || form.hsnCode || ""}
-          placeholder="Search HSN code"
+          placeholder="Search HSN code / SAC code"
           onCreate={(name) => createOption("hsnCodes", name)}
           onValueChange={(value, option) =>
             patchProduct({ hsnCodeId: option?.value ?? value, hsnCode: option?.label ?? value })

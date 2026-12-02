@@ -45,6 +45,7 @@ export type PurchaseLineItemInput = {
 };
 
 export type PurchaseLineItem = PurchaseLineItemInput & {
+  productTypeName?: string;
   cgstAmount: number;
   id: string;
   igstAmount: number;

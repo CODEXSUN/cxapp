@@ -1,6 +1,6 @@
 {
   "name": "@cxapp/core-api",
-  "version": "1.0.82",
+  "version": "1.0.84",
   "private": true,
   "type": "module",
   "exports": {
@@ -12,10 +12,10 @@
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
-    "@cxapp/framework": "^1.0.82",
-    "fastify": "^5.12.1",
-    "kysely": "^0.29.5",
-    "mysql2": "^3.23.4",
-    "zod": "^4.4.3"
+    "@cxapp/framework": "^1.0.84",
+    "fastify": "^5.12.8",
+    "kysely": "^0.29.9",
+    "mysql2": "^3.24.6",
+    "zod": "^4.6.7"
   }
 }

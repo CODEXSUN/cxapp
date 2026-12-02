@@ -36,10 +36,10 @@ export function HsnCodesForm({
 }) {
   return (
     <WorkspaceUpsertDialog
-      description="Enter the hsn code details and save without leaving the list."
+      description="Enter the HSN code / SAC code details and save without leaving the list."
       onClose={onCancel}
       open={open}
-      title={`${record ? "Edit" : "New"} hsn code`}
+      title={`${record ? "Edit" : "New"} HSN code / SAC code`}
     >
       <HsnCodesFormBody
         key={`${record?.id ?? "new"}:${open}`}
@@ -87,7 +87,7 @@ function HsnCodesFormBody({
         <WorkspaceFormBanner title="Unable to save">{shownError}</WorkspaceFormBanner>
       ) : null}
       <WorkspaceFormGrid columns={1}>
-        <WorkspaceFormField label="Code">
+        <WorkspaceFormField label="HSN code / SAC code">
           <Input
             autoFocus
             type="text"
@@ -116,7 +116,7 @@ function HsnCodesFormBody({
         </WorkspaceFormField>
         <WorkspaceSwitchCard
           fieldLabel="Status"
-          ariaLabel="HSN code active status"
+          ariaLabel="HSN code / SAC code active status"
           checked={value.isActive}
           onCheckedChange={(checked) => setValue((current) => ({ ...current, isActive: checked }))}
         />
@@ -124,13 +124,13 @@ function HsnCodesFormBody({
       <WorkspaceFormFooter
         className="mt-6 border-t pt-4"
         onCancel={onCancel}
-        primaryLabel="Save hsn code"
+        primaryLabel="Save HSN code / SAC code"
         primaryLoading={loading}
         primaryProps={{
           children: (
             <>
               <Save className="size-4" />
-              Save hsn code
+              Save HSN code / SAC code
             </>
           )
         }}
