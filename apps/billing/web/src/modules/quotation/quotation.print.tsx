@@ -1,4 +1,3 @@
-import { classificationHeading, formatClassificationCode } from "../../shared/classification-code";
 import { defaultBillingGstDeclaration } from "../settings/settings.types";
 import { useEffect, useRef } from "react";
 import { WorkspacePrintSheet } from "@cxapp/ui/workspace/print";
@@ -198,6 +197,7 @@ function QuotationPrintPage({
   quotation: Quotation;
 }) {
   const withGst = quotation.taxType !== "none";
+  const discountVisible = !withGst && (quotation.showDiscount ?? true);
   const splitTax = quotation.taxType === "cgst-sgst";
   const blankLines = getBillingPrintDummyLineCount(
     items.map(({ item }) => quotationPrintParticulars(item, showColour, showSize))
@@ -207,10 +207,10 @@ function QuotationPrintPage({
     ...(showPo ? ["PO"] : []),
     ...(showDc ? ["DC"] : []),
     "Particulars",
-    classificationHeading(quotation.items),
+    "HSN/SAC",
     "Qty",
     "Rate",
-    ...(withGst ? ["Taxable", "GST %", "GST TAX", "Total"] : ["Discount", "Amount"])
+    ...(withGst ? ["Taxable", "GST %", "GST TAX", "Total"] : [...(discountVisible ? ["Discount"] : []), "Amount"])
   ];
 
   return (
@@ -290,7 +290,7 @@ function QuotationPrintPage({
               <col className="w-[9%]" />
               <col className="w-[6%]" />
               <col className="w-[8%]" />
-              <col className="w-[9%]" />
+              {withGst || discountVisible ? <col className="w-[9%]" /> : null}
               {withGst ? (
                 <>
                   <col className="w-[7%]" />
@@ -317,6 +317,7 @@ function QuotationPrintPage({
                   items={quotation.items.slice(0, items[0]?.index ?? 0)}
                   label="Carried forward"
                   leadingColumnCount={3 + Number(showPo) + Number(showDc)}
+                  discountVisible={discountVisible}
                   withGst={withGst}
                   showContinuation={false}
                 />
@@ -331,6 +332,7 @@ function QuotationPrintPage({
                   showDc={showDc}
                   showPo={showPo}
                   showSize={showSize}
+                  discountVisible={discountVisible}
                   withGst={withGst}
                 />
               ))}
@@ -344,12 +346,14 @@ function QuotationPrintPage({
                 <QuotationPrintTotalRow
                   quotation={quotation}
                   leadingColumnCount={3 + Number(showPo) + Number(showDc)}
+                  discountVisible={discountVisible}
                   withGst={withGst}
                 />
               ) : (
                 <QuotationPrintPageTotalRow
                   items={items.map(({ item }) => item)}
                   leadingColumnCount={3 + Number(showPo) + Number(showDc)}
+                  discountVisible={discountVisible}
                   withGst={withGst}
                 />
               )}
@@ -439,6 +443,7 @@ function QuotationPrintItemRow({
   showDc,
   showPo,
   showSize,
+  discountVisible,
   withGst
 }: {
   item: Quotation["items"][number];
@@ -448,6 +453,7 @@ function QuotationPrintItemRow({
   showDc: boolean;
   showPo: boolean;
   showSize: boolean;
+  discountVisible: boolean;
   withGst: boolean;
 }) {
   const { primary: primaryParticulars, variant: variantParticulars } = quotationPrintParticulars(
@@ -473,10 +479,10 @@ function QuotationPrintItemRow({
           <div className="pl-2 text-[9px] leading-[10px]">{variantParticulars}</div>
         ) : null}
       </td>
-      <td className="border-r border-slate-300 px-1 text-center">{formatClassificationCode(item.hsnCode, item.productTypeName) || "-"}</td>
+      <td className="border-r border-slate-300 px-1 text-center">{item.hsnCode.trim() || "-"}</td>
       <td className="border-r border-slate-300 px-1 text-center">{item.quantity}</td>
       <td className="border-r border-slate-300 px-1 text-right">{money(item.rate)}</td>
-      {!withGst ? <td className="border-r border-slate-300 px-1 text-right">{item.discount || "—"}</td> : null}
+      {discountVisible ? <td className="border-r border-slate-300 px-1 text-right">{item.discount || "—"}</td> : null}
       <td className="border-r border-slate-300 px-1 text-right">{money(item.taxableAmount)}</td>
       {withGst ? (
         <>
@@ -518,10 +524,12 @@ function QuotationPrintBlankRow({ columnCount }: { columnCount: number }) {
 function QuotationPrintTotalRow({
   leadingColumnCount,
   quotation,
+  discountVisible,
   withGst
 }: {
   leadingColumnCount: number;
   quotation: Quotation;
+  discountVisible: boolean;
   withGst: boolean;
 }) {
   return (
@@ -536,7 +544,7 @@ function QuotationPrintTotalRow({
         {quotation.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)}
       </td>
       <td className="border-r border-slate-300 px-1.5 py-1.5" />
-      {!withGst ? <td className="border-r border-slate-300 px-1.5 py-1.5" /> : null}
+      {discountVisible ? <td className="border-r border-slate-300 px-1.5 py-1.5" /> : null}
       <td className="border-r border-slate-300 px-1.5 py-1.5 text-right">
         {money(quotation.subtotal)}
       </td>
@@ -558,12 +566,14 @@ function QuotationPrintPageTotalRow({
   label = "Page total",
   leadingColumnCount,
   showContinuation = true,
+  discountVisible,
   withGst
 }: {
   items: Quotation["items"];
   label?: string;
   leadingColumnCount: number;
   showContinuation?: boolean;
+  discountVisible: boolean;
   withGst: boolean;
 }) {
   const quantity = items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
@@ -579,7 +589,7 @@ function QuotationPrintPageTotalRow({
         </td>
         <td className="border-r border-slate-300 px-1 py-1 text-center">{quantity}</td>
         <td className="border-r border-slate-300 px-1 py-1" />
-        {!withGst ? <td className="border-r border-slate-300 px-1 py-1" /> : null}
+        {discountVisible ? <td className="border-r border-slate-300 px-1 py-1" /> : null}
         <td className="border-r border-slate-300 px-1 py-1 text-right">{money(taxableAmount)}</td>
         {withGst ? (
           <>
@@ -593,7 +603,7 @@ function QuotationPrintPageTotalRow({
         <tr>
           <td
             className="border-t border-slate-300 px-1 py-1 text-right font-semibold"
-            colSpan={leadingColumnCount + (withGst ? 6 : 4)}
+            colSpan={leadingColumnCount + (withGst ? 6 : 3 + Number(discountVisible))}
           >
             To be continued...
           </td>

@@ -14,6 +14,7 @@ export const salesSettingsSchema = z.object({
     useEway: z.boolean(),
     usePo: z.boolean(),
     useSize: z.boolean(),
+    showDiscount: z.boolean().default(false),
     useWorkOrder: z.boolean()
   }),
   numbering: z.record(

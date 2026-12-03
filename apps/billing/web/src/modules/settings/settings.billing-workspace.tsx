@@ -48,6 +48,7 @@ const switches: Array<{ key: keyof BillingDocumentLayoutSettings; label: string 
   { key: "useSize", label: "Size" },
   { key: "useEinvoice", label: "E-invoice" },
   { key: "useEway", label: "E-way" },
+  { key: "showDiscount", label: "Show discount" },
   { key: "useWorkOrder", label: "Work order" }
 ];
 
@@ -59,6 +60,7 @@ const termsDocuments: Array<{ key: BillingTermsDocumentKind; label: string }> = 
 ];
 
 function switchNote(key: keyof BillingDocumentLayoutSettings, label: string) {
+  if (key === "showDiscount") return "Show line discounts by default on new quotations without GST.";
   return key === "useWorkOrder"
     ? "Show Work order controls in quotation, sales, purchase, receipt, and payment."
     : key === "useEinvoice" || key === "useEway"
@@ -205,7 +207,7 @@ export function BillingSettingsWorkspace() {
               <ToggleRow
                 checked={form.customise.quotationCustomJobNo ?? false}
                 label="Job No"
-                note="Show an optional multiline job number field on quotations."
+                note="Show an optional multiline job number field on quotations, sales invoices, and purchases."
                 onChange={(quotationCustomJobNo) => patchCustomise({ quotationCustomJobNo })}
                 badge="Client"
               />

@@ -63,6 +63,7 @@ export type SaleHeaderRow = {
   terms: string | null;
   updated_at: string;
   uuid: string;
+  custom_job_no: string | null;
   work_order_id: number | null;
   work_order_no: string | null;
 };
@@ -128,7 +129,7 @@ export function selectSaleHeaders(uuid?: string) {
            shipping.address_line2 AS shipping_address_line2, shipping.city_name AS shipping_city,
            shipping.district_name AS shipping_district, shipping.state_name AS shipping_state,
            shipping.pincode_name AS shipping_pincode, shipping.country_name AS shipping_country,
-           s.work_order_id, work_order.code AS work_order_no, s.ledger_id,
+           s.custom_job_no, s.work_order_id, work_order.code AS work_order_no, s.ledger_id,
            ledger.name AS ledger_name, s.tax_type, s.currency_id, currency.name AS currency_code,
            DATE_FORMAT(s.issued_on, '%Y-%m-%d') AS issued_on,
            s.subtotal, s.tax_amount, s.round_off, s.amount, s.terms, s.notes, s.status,
@@ -180,7 +181,7 @@ export function selectSalePageHeaders(
            shipping.address_line2 AS shipping_address_line2, shipping.city_name AS shipping_city,
            shipping.district_name AS shipping_district, shipping.state_name AS shipping_state,
            shipping.pincode_name AS shipping_pincode, shipping.country_name AS shipping_country,
-           s.work_order_id, work_order.code AS work_order_no, s.ledger_id,
+           s.custom_job_no, s.work_order_id, work_order.code AS work_order_no, s.ledger_id,
            ledger.name AS ledger_name, s.tax_type, s.currency_id, currency.name AS currency_code,
            DATE_FORMAT(s.issued_on, '%Y-%m-%d') AS issued_on,
            s.subtotal, s.tax_amount, s.round_off, s.amount, s.terms, s.notes, s.status,

@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger
 } from "@cxapp/ui/components/dropdown-menu";
 import { Input } from "@cxapp/ui/components/input";
+import { useBillingSettings } from "../settings";
 import { Textarea } from "@cxapp/ui/components/textarea";
 import { cn } from "@cxapp/ui/lib/utils";
 import {
@@ -51,6 +52,7 @@ export function PurchaseFormView({
   // Prettier keeps the controller projection compact so this focused view stays under the source-size limit.
   // prettier-ignore
   const { contactsQuery, form, patch, applyContactSelection, contactSaveMutation, applyContactAddresses, selectedContact, setEditingContact, workOrdersQuery, masterSaveMutation, selectedWorkOrder, setEditingWorkOrder, itemDraft, editingItemIndex, coloursQuery, productsQuery, itemResetSignal, settings, sizesQuery, roundOffManual, suggestedRoundOff, addOrUpdateItem, patchDraft, editItem, applyProductSelection, applyRoundOff, removeItem, setRoundOffManual, resetDraft, setEditingProduct, contactAddressChoices, billingAddressChoice, setEditingAddressKind, applyAddressDraft, shippingAddressChoice, onSubmit, activeTab, setActiveTab, errorMessage, loading, onBack, workflowAction, setWorkflowAction, purchase, editingContact, editingProduct, editingWorkOrder, shippingAddressDraft, billingAddressDraft, editingAddressKind, contactAddressSaveMutation } = model;
+  const billingSettings = useBillingSettings().data;
   const tabs: WorkspaceAnimatedTab[] = [
     {
       value: "details",
@@ -181,6 +183,16 @@ export function PurchaseFormView({
                         </button>
                       ) : undefined
                     }
+                  />
+                </Field>
+              ) : null}
+              {billingSettings?.customise.quotationCustomJobNo ? (
+                <Field label="Job No">
+                  <Textarea
+                    rows={4}
+                    maxLength={20000}
+                    value={form.customJobNo ?? ""}
+                    onChange={(event) => patch({ customJobNo: event.target.value })}
                   />
                 </Field>
               ) : null}

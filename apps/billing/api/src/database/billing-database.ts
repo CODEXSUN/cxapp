@@ -4,7 +4,7 @@ import {
   runMigrationBatch,
   type MigrationBatch
 } from "@cxapp/framework/db";
-import { Kysely, MysqlDialect, type Generated, type Transaction } from "kysely";
+import { Kysely, sql, MysqlDialect, type Generated, type Transaction } from "kysely";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createPool, type PoolOptions } from "mysql2";
 import { createConnection } from "mysql2/promise";
@@ -14,6 +14,8 @@ import { env } from "../env.js";
 import {
   migrateQuotationModule,
   migrateQuotationCustomisation,
+  migrateQuotationDiscountVisibility,
+  quotationDiscountVisibilityMigration,
   quotationCustomisationMigration,
   quotationMigration
 } from "../modules/quotation/quotation.migration.js";
@@ -292,6 +294,23 @@ export const billingMigrationBatch: MigrationBatch<BillingDatabase> = {
       name: quotationCustomisationMigration.key,
       up: migrateQuotationCustomisation,
       version: 1
+    },
+    {
+      name: "billing.sales-purchase-job-no-v1",
+      description: "Store multiline job numbers on sales invoices and purchases.",
+      checksum: "billing.sales-purchase-job-no-v1",
+      version: 1,
+      up: async (database) => {
+        await sql`ALTER TABLE billing_sales ADD COLUMN IF NOT EXISTS custom_job_no MEDIUMTEXT NULL`.execute(database);
+        await sql`ALTER TABLE billing_purchases ADD COLUMN IF NOT EXISTS custom_job_no MEDIUMTEXT NULL`.execute(database);
+      }
+    },
+    {
+      checksum: `${quotationDiscountVisibilityMigration.key}:v1`,
+      description: quotationDiscountVisibilityMigration.description,
+      name: quotationDiscountVisibilityMigration.key,
+      up: migrateQuotationDiscountVisibility,
+      version: 1
     }
   ]
 };
@@ -320,6 +339,14 @@ export const billingTenantMigrations = [
   {
     description: quotationCustomisationMigration.description,
     name: quotationCustomisationMigration.key
+  },
+  {
+    description: "Store multiline job numbers on sales invoices and purchases.",
+    name: "billing.sales-purchase-job-no-v1"
+  },
+  {
+    description: quotationDiscountVisibilityMigration.description,
+    name: quotationDiscountVisibilityMigration.key
   }
 ] as const;
 

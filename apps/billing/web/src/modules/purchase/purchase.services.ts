@@ -423,6 +423,7 @@ export function purchaseToPayload(purchase: Purchase): PurchaseSavePayload {
     status: purchase.status,
     taxType: purchase.taxType,
     terms: purchase.terms,
+    customJobNo: purchase.customJobNo ?? "",
     workOrderId: purchase.workOrderId,
     workOrderNo: purchase.workOrderNo
   };
@@ -508,6 +509,7 @@ function toApiPayload(payload: PurchaseSavePayload) {
     status: payload.status,
     taxType: payload.taxType,
     terms: payload.terms,
+    customJobNo: payload.customJobNo ?? "",
     workOrderId: payload.workOrderId,
     workOrderNo: payload.workOrderNo
   };

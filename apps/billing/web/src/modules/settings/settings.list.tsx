@@ -13,6 +13,7 @@ export function SettingsList({ settings }: { settings: BillingSettings }) {
     ["Size", settings.layout.useSize],
     ["E-Invoice", settings.layout.useEinvoice],
     ["E-Way", settings.layout.useEway],
+    ["Show discount", settings.layout.showDiscount],
     ["Work order", settings.layout.useWorkOrder]
   ] as const;
 

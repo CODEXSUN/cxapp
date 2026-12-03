@@ -6,7 +6,7 @@ export type PlatformAppId =
   | "mail"
   | "task-manager"
   | "blog"
-  | "auditor";
+  | "auditor" | "texlabs";
 
 export type PlatformAppDefinition = {
   alwaysEnabled: boolean;
@@ -24,7 +24,7 @@ export type PlatformAppDefinition = {
     | "mail"
     | "platform-task-manager"
     | "blog"
-    | "auditor";
+    | "auditor" | "texlabs";
   uuid: string;
 };
 

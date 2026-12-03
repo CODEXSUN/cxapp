@@ -123,6 +123,7 @@ export class SalesService {
     assertBillingEntryEditable(current.status, "sales");
     const normalized = normalizeSaleInput({
       ...input,
+      customJobNo: input.customJobNo ?? current.customJobNo,
       einvoice: current.einvoice,
       eway: current.eway,
       status: current.status
@@ -369,6 +370,7 @@ export function normalizeSaleInput(
     status: input.status,
     taxType: input.taxType ?? "cgst-sgst",
     terms: input.terms?.trim() ?? "",
+    customJobNo: input.customJobNo?.trim() ?? "",
     workOrderId: positiveOrNull(input.workOrderId),
     workOrderNo: input.workOrderNo?.trim().toUpperCase() ?? "",
     customerPhone: input.customerPhone.trim()

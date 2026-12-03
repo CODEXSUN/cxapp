@@ -94,6 +94,7 @@ export type Purchase = {
   taxType: PurchaseTaxType;
   terms: string;
   updatedAt: string;
+  customJobNo?: string | undefined;
   workOrderId: number | null;
   workOrderNo: string;
 };
@@ -125,6 +126,7 @@ export type PurchaseSavePayload = {
   status: PurchaseStatus;
   taxType?: PurchaseTaxType | undefined;
   terms?: string | undefined;
+  customJobNo?: string | undefined;
   workOrderId: number | null;
   workOrderNo?: string | undefined;
 };

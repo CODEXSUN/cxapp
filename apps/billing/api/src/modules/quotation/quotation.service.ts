@@ -122,7 +122,7 @@ export class QuotationService {
     const numbering = billingSettings.numbering.quotation;
     const numbered = await resolveNextQuotationNumber(
       databaseName,
-      normalized,
+      { ...normalized, showDiscount: normalized.showDiscount ?? billingSettings.layout.showDiscount },
       numbering,
       this.repository
     );
@@ -148,7 +148,12 @@ export class QuotationService {
     assertBillingEntryEditable(current.status, "quotations");
     if (current.generatedSalesInvoiceNo)
       throw AppError.conflict("This quotation is linked to an invoice and cannot be changed.");
-    const normalized = normalizeQuotationInput({ ...input, status: current.status });
+    const normalized = normalizeQuotationInput({
+      ...input,
+      showDiscount: input.showDiscount ?? current.showDiscount,
+      customJobNo: input.customJobNo ?? current.customJobNo,
+      status: current.status
+    });
     await this.validateReferences(databaseName, normalized);
     const duplicateId = await this.repository.findByQuotationNumber(
       databaseName,
@@ -252,6 +257,7 @@ export class QuotationService {
       status: "draft",
       taxType: quotation.taxType === "none" ? "cgst-sgst" : quotation.taxType,
       terms: quotation.terms,
+      customJobNo: quotation.customJobNo,
       workOrderId: quotation.workOrderId,
       workOrderNo: quotation.workOrderNo
     });
@@ -292,7 +298,8 @@ export class QuotationService {
       "salesLedger",
       "terms",
       "workOrderId",
-      "workOrderNo"
+      "workOrderNo",
+      "customJobNo"
     ] as const;
     if (
       quotations.some((quotation) =>
@@ -300,7 +307,7 @@ export class QuotationService {
       )
     )
       throw AppError.conflict(
-        "Selected quotations must have matching company, financial year, currency, tax type, addresses, ledger, terms, and work order. Convert differing quotations separately."
+        "Selected quotations must have matching company, financial year, currency, tax type, addresses, ledger, terms, work order, and job number. Convert differing quotations separately."
       );
     quotations.forEach((quotation) => this.assertConvertible(quotation));
     if (!hasBillingTransaction(databaseName)) {
@@ -337,6 +344,7 @@ export class QuotationService {
       status: "draft",
       taxType: first.taxType === "none" ? "cgst-sgst" : first.taxType,
       terms: first.terms,
+      customJobNo: first.customJobNo,
       workOrderId: first.workOrderId,
       workOrderNo: first.workOrderNo
     });
@@ -463,6 +471,7 @@ export function normalizeQuotationInput(input: QuotationSavePayload): QuotationS
     items,
     ledgerId: positiveOrNull(input.ledgerId),
     notes: input.notes.trim(),
+    showDiscount: input.showDiscount,
     customJobNo: input.customJobNo?.trim() ?? "",
     finalDiscount: input.taxType === "none" ? input.finalDiscount?.trim() ?? "" : "",
     roundOff: roundMoney(Number(input.roundOff ?? 0) || 0),
@@ -485,6 +494,7 @@ function normalizeQuotationLineItem(item: QuotationLineItemInput): QuotationLine
     colourId: positiveOrNull(item.colourId),
     dcNo: item.dcNo?.trim().toUpperCase() ?? "",
     description: item.description?.trim() ?? "",
+    discount: item.discount?.trim() ?? "",
     hsnCode: item.hsnCode.trim().toUpperCase(),
     hsnCodeId: positiveOrNull(item.hsnCodeId),
     poNo: item.poNo?.trim().toUpperCase() ?? "",

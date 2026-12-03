@@ -99,6 +99,7 @@ export type Sale = {
   taxType: SaleTaxType;
   terms: string;
   updatedAt: string;
+  customJobNo?: string | undefined;
   workOrderId: number | null;
   workOrderNo: string;
 };
@@ -128,6 +129,7 @@ export type SaleSavePayload = {
   status: SaleStatus;
   taxType?: SaleTaxType | undefined;
   terms?: string | undefined;
+  customJobNo?: string | undefined;
   workOrderId: number | null;
   workOrderNo?: string | undefined;
 };

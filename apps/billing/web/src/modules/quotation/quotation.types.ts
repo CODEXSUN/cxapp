@@ -85,6 +85,7 @@ export type Quotation = {
   lineNumber: number;
   notes: string;
   quotationNumber: string;
+  showDiscount?: boolean | undefined;
   customJobNo?: string;
   finalDiscount?: string;
   finalDiscountAmount?: number;
@@ -121,6 +122,7 @@ export type QuotationSavePayload = {
   ledgerId: number | null;
   notes: string;
   quotationNumber: string;
+  showDiscount?: boolean | undefined;
   customJobNo?: string;
   finalDiscount?: string;
   roundOff?: QuotationDecimalInput;

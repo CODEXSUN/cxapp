@@ -8,7 +8,8 @@ const appId = z.enum([
   "mail",
   "task-manager",
   "blog",
-  "auditor"
+  "auditor",
+  "texlabs"
 ]);
 const stack = z.enum([
   "platform",
@@ -18,7 +19,8 @@ const stack = z.enum([
   "mail",
   "platform-task-manager",
   "blog",
-  "auditor"
+  "auditor",
+  "texlabs"
 ]);
 
 export const platformAppSaveSchema = z

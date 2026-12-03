@@ -411,12 +411,12 @@ export class SalesRepository {
           const inserted = await sql`
             INSERT INTO billing_sales (
               uuid, company_id, financial_year_id, line_number, invoice_number, customer_id,
-              billing_address_id, shipping_address_id, work_order_id, ledger_id, tax_type,
+              billing_address_id, shipping_address_id, custom_job_no, work_order_id, ledger_id, tax_type,
               currency_id, issued_on, subtotal, tax_amount, round_off, amount, terms, notes, status
             ) VALUES (
               ${uuid}, ${input.companyId}, ${input.financialYearId}, ${lineNumber}, ${input.invoiceNumber},
               ${input.customerId}, ${input.billingAddressId}, ${input.shippingAddressId},
-              ${input.workOrderId}, ${input.ledgerId}, ${input.taxType ?? "cgst-sgst"},
+              ${input.customJobNo ?? ""}, ${input.workOrderId}, ${input.ledgerId}, ${input.taxType ?? "cgst-sgst"},
               ${input.currencyId}, ${input.issuedOn}, ${totals.subtotal}, ${totals.taxAmount},
               ${input.roundOff ?? 0}, ${totals.amount}, ${input.terms ?? ""}, ${input.notes}, ${input.status}
             )
@@ -457,7 +457,7 @@ export class SalesRepository {
           company_id = ${input.companyId}, financial_year_id = ${input.financialYearId},
           invoice_number = ${input.invoiceNumber}, customer_id = ${input.customerId},
           billing_address_id = ${input.billingAddressId}, shipping_address_id = ${input.shippingAddressId},
-          work_order_id = ${input.workOrderId}, ledger_id = ${input.ledgerId},
+          custom_job_no = ${input.customJobNo ?? ""}, work_order_id = ${input.workOrderId}, ledger_id = ${input.ledgerId},
           tax_type = ${input.taxType ?? "cgst-sgst"}, currency_id = ${input.currencyId},
           issued_on = ${input.issuedOn}, subtotal = ${totals.subtotal}, tax_amount = ${totals.taxAmount},
           round_off = ${input.roundOff ?? 0}, amount = ${totals.amount}, terms = ${input.terms ?? ""},
@@ -671,6 +671,7 @@ export class SalesRepository {
       taxType: row.tax_type,
       terms: row.terms ?? "",
       updatedAt: row.updated_at,
+      customJobNo: row.custom_job_no ?? "",
       workOrderId: row.work_order_id,
       workOrderNo: row.work_order_no ?? ""
     };

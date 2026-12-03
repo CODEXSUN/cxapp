@@ -17,7 +17,8 @@ export const appRegistryFields: RegistryField<PlatformApp>[] = [
       { label: "Billing", value: "billing" },
       { label: "Platform Task Manager", value: "platform-task-manager" },
       { label: "DevKit", value: "devkit" },
-      { label: "Mail", value: "mail" }
+      { label: "Mail", value: "mail" },
+      { label: "Texlabs", value: "texlabs" }
     ]
   },
   {

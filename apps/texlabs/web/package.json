@@ -1,0 +1,20 @@
+{
+  "name": "@cxapp/texlabs-web",
+  "version": "1.0.86",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./modules/overview": "./src/modules/overview/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src --ext .ts,.tsx"
+  },
+  "dependencies": {
+    "@cxapp/ui": "^1.0.86",
+    "lucide-react": "^1.79.0",
+    "react": "^19.3.1"
+  }
+}

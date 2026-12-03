@@ -470,6 +470,7 @@ export function saleToPayload(sale: Sale): SaleSavePayload {
     status: sale.status,
     taxType: sale.taxType,
     terms: sale.terms,
+    customJobNo: sale.customJobNo ?? "",
     workOrderId: sale.workOrderId,
     workOrderNo: sale.workOrderNo,
     eway: sale.eway ?? createEmptySaleEway()
@@ -552,6 +553,7 @@ function toApiPayload(payload: SaleSavePayload) {
     status: payload.status,
     taxType: payload.taxType,
     terms: payload.terms,
+    customJobNo: payload.customJobNo ?? "",
     workOrderId: payload.workOrderId,
     workOrderNo: payload.workOrderNo,
     eway: payload.eway

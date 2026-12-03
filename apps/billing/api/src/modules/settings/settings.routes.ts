@@ -40,6 +40,7 @@ const settingsSchema = z.object({
     useEway: z.boolean(),
     usePo: z.boolean(),
     useSize: z.boolean(),
+    showDiscount: z.boolean().default(false),
     useWorkOrder: z.boolean()
   }),
   numbering: numberingSchema,

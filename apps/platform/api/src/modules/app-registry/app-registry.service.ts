@@ -11,7 +11,8 @@ export const defaultTenantModuleKeys = [
   "accounts.overview",
   "mail",
   "platform.task-manager",
-  "auditor"
+  "auditor",
+  "texlabs"
 ] as const;
 
 export const platformAppRegistry: PlatformAppDefinition[] = [
@@ -102,6 +103,17 @@ export const platformAppRegistry: PlatformAppDefinition[] = [
     label: "Auditor",
     moduleKey: "auditor",
     stack: "auditor",
+    uuid: ""
+  },
+  {
+    alwaysEnabled: false,
+    defaultLanding: false,
+    description: "Textile sample receipt, test requests, results review, and report delivery.",
+    appId: "texlabs",
+    id: 0,
+    label: "Texlabs",
+    moduleKey: "texlabs",
+    stack: "texlabs",
     uuid: ""
   }
 ];

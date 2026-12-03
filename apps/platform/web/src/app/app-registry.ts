@@ -20,6 +20,7 @@ import {
   LayoutDashboardIcon,
   ReceiptTextIcon,
   SendIcon,
+  FlaskConicalIcon,
   ShieldCheckIcon,
   Trash2Icon,
   type LucideIcon
@@ -27,7 +28,7 @@ import {
 import type { SidemenuItem } from "@cxapp/ui/blocks/menu/sidemenu/sub/sidemenu-section";
 
 export type PlatformAppId =
-  "application" | "billing" | "accounts" | "devkit" | "mail" | "task-manager" | "blog" | "auditor";
+  "application" | "billing" | "accounts" | "devkit" | "mail" | "task-manager" | "blog" | "auditor" | "texlabs";
 
 export type PlatformAppRootPage =
   | "application.overview"
@@ -36,7 +37,8 @@ export type PlatformAppRootPage =
   | "mail.inbox"
   | "task-manager.overview"
   | "blog.overview"
-  | "auditor.overview";
+  | "auditor.overview"
+  | "texlabs.overview";
 
 export type BillingNavigationFeatures = {
   exportSales: boolean;
@@ -60,7 +62,7 @@ export type PlatformAppDefinition = {
     | "mail"
     | "platform-task-manager"
     | "blog"
-    | "auditor";
+    | "auditor" | "texlabs";
 };
 
 export const defaultTenantModuleKeys = [
@@ -69,7 +71,8 @@ export const defaultTenantModuleKeys = [
   "accounts.overview",
   "mail",
   "platform.task-manager",
-  "auditor"
+  "auditor",
+  "texlabs"
 ] as const;
 
 export const platformAppRegistry: PlatformAppDefinition[] = [
@@ -150,6 +153,17 @@ export const platformAppRegistry: PlatformAppDefinition[] = [
     label: "Auditor",
     moduleKey: "auditor",
     stack: "auditor"
+  },
+  {
+    accentClass: "bg-teal-700",
+    alwaysEnabled: false,
+    defaultLanding: false,
+    description: "Textile sample receipt, test requests, results review, and report delivery.",
+    icon: FlaskConicalIcon,
+    id: "texlabs",
+    label: "Texlabs",
+    moduleKey: "texlabs",
+    stack: "texlabs"
   }
 ];
 
@@ -179,6 +193,7 @@ export function defaultLandingApp(value: unknown, moduleKeys: string[]): Platfor
 
 export function appRootPage(appId: PlatformAppId): PlatformAppRootPage {
   if (appId === "blog") return "blog.overview";
+  if (appId === "texlabs") return "texlabs.overview";
   if (appId === "auditor") return "auditor.overview";
   if (appId === "task-manager") return "task-manager.overview";
   if (appId === "mail") return "mail.inbox";
@@ -226,6 +241,20 @@ export function appMenuFor(
           title: "Overview",
           isActive: activePage === "auditor.overview",
           onSelect: () => onSelect("auditor.overview")
+        }
+      ]
+    };
+  }
+  if (appId === "texlabs") {
+    return {
+      icon: FlaskConicalIcon,
+      isActive: activePage.startsWith("texlabs"),
+      title: "Texlabs",
+      items: [
+        {
+          title: "Overview",
+          isActive: activePage === "texlabs.overview",
+          onSelect: () => onSelect("texlabs.overview")
         }
       ]
     };
@@ -498,6 +527,16 @@ export function appMenuItemsFor(
         icon: ShieldCheckIcon,
         isActive: activePage === "auditor.overview",
         onSelect: () => onSelect("auditor.overview"),
+        title: "Overview"
+      }
+    ];
+  }
+  if (appId === "texlabs") {
+    return [
+      {
+        icon: FlaskConicalIcon,
+        isActive: activePage === "texlabs.overview",
+        onSelect: () => onSelect("texlabs.overview"),
         title: "Overview"
       }
     ];

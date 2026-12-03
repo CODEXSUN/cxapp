@@ -97,6 +97,7 @@ const salePayloadSchema = z.object({
   status: statusSchema,
   taxType: taxTypeSchema.optional(),
   terms: z.string().optional(),
+  customJobNo: z.string().max(20000).optional(),
   workOrderId: z.number().int().positive().nullable(),
   workOrderNo: z.string().optional()
 });
@@ -136,6 +137,7 @@ export const saleSchema = z.object({
   taxType: taxTypeSchema,
   terms: z.string(),
   updatedAt: z.string(),
+  customJobNo: z.string().max(20000).optional(),
   workOrderId: z.number().int().positive().nullable(),
   workOrderNo: z.string()
 });

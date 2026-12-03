@@ -15,7 +15,7 @@ export type Tenant = {
     | "mail"
     | "task-manager"
     | "blog"
-    | "auditor";
+    | "auditor" | "texlabs";
   id: number;
   mobile: string | null;
   payloadSettings: Record<string, unknown>;
@@ -47,7 +47,7 @@ export type TenantSavePayload = {
     | "mail"
     | "task-manager"
     | "blog"
-    | "auditor";
+    | "auditor" | "texlabs";
   mobile: string | null;
   payloadSettings: Record<string, unknown>;
   primaryDomain: string;
@@ -70,11 +70,11 @@ export type TenantRuntime = {
     defaultLanding: boolean;
     description: string;
     enabled: boolean;
-    id: "application" | "billing" | "accounts" | "devkit" | "mail" | "task-manager" | "blog" | "auditor";
+    id: "application" | "billing" | "accounts" | "devkit" | "mail" | "task-manager" | "blog" | "auditor" | "texlabs";
     label: string;
     moduleKey: string;
     stack:
-      "platform" | "billing" | "accounts" | "devkit" | "mail" | "platform-task-manager" | "blog" | "auditor";
+      "platform" | "billing" | "accounts" | "devkit" | "mail" | "platform-task-manager" | "blog" | "auditor" | "texlabs";
   }>;
   defaultLandingApp:
     | "application"
@@ -84,6 +84,6 @@ export type TenantRuntime = {
     | "mail"
     | "task-manager"
     | "blog"
-    | "auditor";
+    | "auditor" | "texlabs";
   tenant: Tenant | null;
 };

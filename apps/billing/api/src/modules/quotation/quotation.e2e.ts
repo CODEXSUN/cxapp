@@ -176,6 +176,7 @@ export async function runQuotationE2e() {
         "SELECT COUNT(*) AS count FROM billing_sales"
       );
       const invoiceBefore = await new SalesService().getSale(databaseName, conversion.sale.id);
+      assert.equal(invoiceBefore?.customJobNo, payload.customJobNo);
       const manual = await service.create(databaseName, {
         ...payload,
         quotationNumber: "QT-MANUAL-LINK",
@@ -434,7 +435,7 @@ export async function runQuotationE2e() {
         });
         const sale = await sales.createSale(databaseName, invoice);
         const exportSale = await exports.createExportSale(databaseName, invoice);
-        const purchase = await purchases.create(databaseName, {
+        const purchaseInput = {
           ...invoice,
           supplierId: 1,
           supplierName: payload.customerName,
@@ -442,7 +443,18 @@ export async function runQuotationE2e() {
           supplierPhone: "",
           supplierBillNo: invoice.invoiceNumber,
           supplierBillDate: payload.date
-        });
+        };
+        const purchase = await purchases.create(databaseName, purchaseInput);
+        for (const enabled of [true, false]) {
+          await settings.saveBillingSettings(databaseName, 1, {
+            ...initial, customise: { ...initial.customise, quotationCustomJobNo: enabled }
+          });
+          const job = enabled ? "Job 0012\nJob 0013" : undefined;
+          await sales.updateSale(databaseName, sale.id, { ...invoice, customJobNo: job });
+          await purchases.update(databaseName, purchase.id, { ...purchaseInput, customJobNo: job });
+          assert.equal((await sales.getSale(databaseName, sale.id))?.customJobNo, "Job 0012\nJob 0013");
+          assert.equal((await purchases.get(databaseName, purchase.id))?.customJobNo, "Job 0012\nJob 0013");
+        }
         const reopened = await Promise.all([
           service.get(databaseName, quotation.id),
           sales.getSale(databaseName, sale.id),
@@ -455,6 +467,33 @@ export async function runQuotationE2e() {
             items.map((line) => [line.productId === 2 ? "Service" : "Goods", line.hsnCode]),
             scenario
           );
+        }
+      }
+      assert.equal(initial.layout.showDiscount, false);
+      for (const showDiscount of [false, true]) {
+        await settings.saveBillingSettings(databaseName, 1, {
+          ...initial, layout: { ...initial.layout, showDiscount }
+        });
+        assert.equal((await settings.getBillingSettings(databaseName, 1)).layout.showDiscount, showDiscount);
+        const discounted = {
+          ...payload, taxType: "none" as const, quotationNumber: "", finalDiscount: "5",
+          items: payload.items.map(item => ({ ...item, discount: "10%" }))
+        };
+        for (const override of [undefined, !showDiscount]) {
+          const record = await service.create(databaseName, { ...discounted, quotationNumber: `DISC-${showDiscount}-${override}`, showDiscount: override });
+          const reopened = await service.get(databaseName, record.id);
+          assert.equal(reopened?.showDiscount, override ?? showDiscount);
+          assert.equal(reopened?.amount, 175);
+          const edited = { ...discounted, quotationNumber: record.quotationNumber };
+          await service.update(databaseName, record.id, { ...edited, showDiscount: !reopened.showDiscount });
+          await service.update(databaseName, record.id, edited);
+          const saved = await service.get(databaseName, record.id);
+          assert.equal(saved?.showDiscount, !reopened.showDiscount);
+          assert.equal(saved?.items[0]?.discount, "10%");
+          assert.equal(saved?.finalDiscount, "5");
+          assert.equal(saved?.amount, 175);
+          await admin.execute("UPDATE billing_quotations SET show_discount=NULL WHERE uuid=?", [record.id]);
+          assert.equal((await service.get(databaseName, record.id))?.showDiscount, true);
         }
       }
       return { databaseName, quotationId: convertible.id, saleId: conversion.sale.id };

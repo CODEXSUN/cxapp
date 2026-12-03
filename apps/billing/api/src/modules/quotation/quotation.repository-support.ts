@@ -39,6 +39,7 @@ export type QuotationHeaderRow = {
   line_number: number;
   notes: string | null;
   final_discount: string;
+  show_discount: number | null;
   custom_job_no: string | null;
   round_off: string | number;
   shipping_address_id: number;
@@ -145,7 +146,7 @@ export function selectQuotationHeaders(
            s.work_order_id, work_order.code AS work_order_no, s.ledger_id,
            ledger.name AS ledger_name, s.tax_type, s.currency_id, currency.name AS currency_code,
            DATE_FORMAT(s.quotation_date, '%Y-%m-%d') AS quotation_date,
-            s.subtotal, s.tax_amount, s.round_off, s.final_discount, s.custom_job_no, s.amount, s.terms, s.notes, s.status,
+            s.subtotal, s.tax_amount, s.round_off, s.final_discount, s.show_discount, s.custom_job_no, s.amount, s.terms, s.notes, s.status,
             s.generated_sales_invoice_no,
            DATE_FORMAT(s.created_at, '%Y-%m-%dT%H:%i:%s') AS created_at,
            DATE_FORMAT(s.updated_at, '%Y-%m-%dT%H:%i:%s') AS updated_at

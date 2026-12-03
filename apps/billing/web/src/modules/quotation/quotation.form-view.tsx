@@ -274,6 +274,8 @@ export function QuotationFormView({
             sizeOptions={sizesQuery.data ?? []}
             sizesLoading={sizesQuery.isLoading}
             taxType={form.taxType}
+            showDiscount={form.showDiscount ?? settings.showDiscount}
+            onShowDiscountChange={(showDiscount) => patch({ showDiscount })}
             finalDiscount={form.finalDiscount ?? ""}
             onFinalDiscountChange={(finalDiscount) => patch({ finalDiscount })}
             onItemDiscountChange={(index, discount) => {
@@ -414,7 +416,7 @@ export function QuotationFormView({
       toast.error("Select a work order or create a new one.");
       return;
     }
-    const payload = { ...form, workOrderId, status };
+    const payload = { ...form, showDiscount: form.showDiscount ?? settings.showDiscount, workOrderId, status };
     const validation = quotationSchema.safeParse(payload);
     if (!validation.success) {
       toast.error(validation.error.issues[0]?.message ?? "Complete the required quotation fields");

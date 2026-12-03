@@ -268,7 +268,7 @@ function normalizeSavedLayout(
   legacyLayout: BillingDocumentLayoutSettings | undefined
 ) {
   if (!value) return normalizeLayout(legacyLayout);
-  if ("usePo" in value || "useDc" in value || "useColour" in value) {
+  if ("showDiscount" in value || "usePo" in value || "useDc" in value || "useColour" in value) {
     return normalizeLayout(value as Partial<BillingDocumentLayoutSettings>);
   }
   const documentLayouts = value as Partial<

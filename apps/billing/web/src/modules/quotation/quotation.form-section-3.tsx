@@ -1,3 +1,4 @@
+import { Switch } from "@cxapp/ui/components/switch";
 import { classificationHeading, formatClassificationCode } from "../../shared/classification-code";
 import { Button } from "@cxapp/ui/components/button";
 import { Input } from "@cxapp/ui/components/input";
@@ -38,6 +39,8 @@ export function QuotationItemsSection({
   sizeOptions,
   sizesLoading,
   taxType,
+  showDiscount,
+  onShowDiscountChange,
   finalDiscount,
   onFinalDiscountChange,
   onItemDiscountChange,
@@ -70,6 +73,8 @@ export function QuotationItemsSection({
   sizeOptions: QuotationLookupOption[];
   sizesLoading: boolean;
   taxType: QuotationTaxType;
+  showDiscount: boolean;
+  onShowDiscountChange: (checked: boolean) => void;
   finalDiscount: string;
   onFinalDiscountChange: (value: string) => void;
   onItemDiscountChange: (index: number, value: string) => void;
@@ -101,6 +106,7 @@ export function QuotationItemsSection({
   const showSize = settings.useSize;
   const withGst = taxType !== "none";
   const splitTax = taxType === "cgst-sgst";
+  const discountVisible = !withGst && showDiscount;
   const totals = computeQuotationTotals(items, taxType, finalDiscount);
   const grandTotal = totals.amount + quotationDecimalValue(roundOff);
   const templateColumns = [
@@ -112,7 +118,7 @@ export function QuotationItemsSection({
     ...(showSize ? ["minmax(7rem,0.8fr)"] : []),
     "minmax(6rem,0.7fr)",
     "minmax(7rem,0.7fr)",
-    ...(!withGst ? ["minmax(7rem,0.8fr)"] : []),
+    ...(discountVisible ? ["minmax(7rem,0.8fr)"] : []),
     "auto"
   ].join(" ");
 
@@ -264,7 +270,7 @@ export function QuotationItemsSection({
                   onChange={(event) => onDraftChange({ rate: event.target.value })}
                 />
               </Field>
-              {!withGst ? (
+              {discountVisible ? (
                 <Field label="Discount">
                   <Input
                     placeholder="2000 or 20%"
@@ -274,27 +280,35 @@ export function QuotationItemsSection({
                   />
                 </Field>
               ) : null}
-              <div className="flex items-end gap-2 pb-0.5">
-                <Button
-                  className="h-11 rounded-md bg-blue-600 px-4 text-white shadow-sm hover:bg-blue-700"
-                  type="button"
-                  onClick={onAdd}
-                >
-                  <Plus className="size-4" />
-                  {editing ? "Update" : "Add"}
-                </Button>
-                {editing ? (
-                  <Button
-                    aria-label="Cancel item edit"
-                    className="size-11 rounded-md p-0"
-                    title="Cancel item edit"
-                    type="button"
-                    variant="outline"
-                    onClick={onReset}
-                  >
-                    <X className="size-4" />
-                  </Button>
+              <div className="flex flex-col justify-end gap-1 pb-0.5">
+                {!withGst ? (
+                  <label className="flex items-center gap-2 whitespace-nowrap text-xs">
+                    <Switch checked={showDiscount} onCheckedChange={onShowDiscountChange} />
+                    Show discount
+                  </label>
                 ) : null}
+                <div className="flex items-end gap-2">
+                  <Button
+                    className="h-11 rounded-md bg-blue-600 px-4 text-white shadow-sm hover:bg-blue-700"
+                    type="button"
+                    onClick={onAdd}
+                  >
+                    <Plus className="size-4" />
+                    {editing ? "Update" : "Add"}
+                  </Button>
+                  {editing ? (
+                    <Button
+                      aria-label="Cancel item edit"
+                      className="size-11 rounded-md p-0"
+                      title="Cancel item edit"
+                      type="button"
+                      variant="outline"
+                      onClick={onReset}
+                    >
+                      <X className="size-4" />
+                    </Button>
+                  ) : null}
+                </div>
               </div>
             </div>
           </div>
@@ -314,7 +328,7 @@ export function QuotationItemsSection({
                   "Qty",
                   "Rate",
                   "Unit",
-                  ...(!withGst ? ["Discount"] : []),
+                  ...(discountVisible ? ["Discount"] : []),
                   withGst ? "Taxable" : "Amount",
                   ...(withGst ? ["GST %", ...(splitTax ? ["CGST", "SGST"] : ["IGST"])] : []),
                   ...(withGst ? ["Total"] : []),
@@ -366,7 +380,7 @@ export function QuotationItemsSection({
                       {formatMoney(quotationDecimalValue(item.rate))}
                     </td>
                     <td className="border-r border-border/70 px-3 py-2">{item.unit || "Nos"}</td>
-                    {!withGst ? (
+                    {discountVisible ? (
                       <td className="border-r border-border/70 px-3 py-2 text-right">
                         <Input
                           aria-label={"Discount for item " + (index + 1)}
@@ -431,12 +445,12 @@ export function QuotationItemsSection({
                   <td
                     className="px-3 py-6 text-center text-sm text-muted-foreground"
                     colSpan={
-                      9 +
+                      8 + Number(discountVisible) +
                       (showPo ? 1 : 0) +
                       (showDc ? 1 : 0) +
                       (showColour ? 1 : 0) +
                       (showSize ? 1 : 0) +
-                      (withGst ? (splitTax ? 3 : 2) : 0)
+                      (withGst ? (splitTax ? 4 : 3) : 0)
                     }
                   >
                     Add quotation items to see them here.

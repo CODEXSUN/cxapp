@@ -23,6 +23,7 @@ export type BillingDocumentLayoutSettings = {
   useEway: boolean;
   usePo: boolean;
   useSize: boolean;
+  showDiscount: boolean;
   useWorkOrder: boolean;
 };
 
@@ -79,6 +80,7 @@ export const defaultBillingDocumentLayoutSettings: BillingDocumentLayoutSettings
   useEway: true,
   usePo: false,
   useSize: true,
+  showDiscount: false,
   useWorkOrder: true
 };
 

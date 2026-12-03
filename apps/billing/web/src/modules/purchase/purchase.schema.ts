@@ -71,6 +71,7 @@ export const purchaseSchema = z.object({
   status: z.enum(["draft", "confirmed", "cancelled"]),
   taxType: z.enum(["cgst-sgst", "igst"]),
   terms: z.string(),
+  customJobNo: z.string().max(20000).optional(),
   workOrderId: z.number().int().positive().nullable(),
   workOrderNo: z.string()
 });

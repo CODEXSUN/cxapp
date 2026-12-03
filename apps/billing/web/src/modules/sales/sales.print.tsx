@@ -214,6 +214,7 @@ export function SalePrintDocument({ copy, sale }: { copy: SalePrintCopy; sale: S
           showComplianceDetails={showComplianceDetails}
           showPo={showPo}
           showSize={showSize}
+          showJobNo={billingSettings?.customise.quotationCustomJobNo === true}
           showWorkOrder={showWorkOrder}
           terms={terms}
           sale={sale}
@@ -243,6 +244,7 @@ function SalePrintPage({
   showComplianceDetails,
   showPo,
   showSize,
+  showJobNo,
   showWorkOrder,
   terms,
   sale
@@ -266,6 +268,7 @@ function SalePrintPage({
   showComplianceDetails: boolean;
   showPo: boolean;
   showSize: boolean;
+  showJobNo: boolean;
   showWorkOrder: boolean;
   terms: string;
   sale: Sale;
@@ -313,7 +316,7 @@ function SalePrintPage({
             <div
               className={`space-y-1 px-1.5 py-1.5 ${showComplianceDetails ? "" : "sm:col-span-2"}`}
             >
-              <SaleDocumentDetails sale={sale} showWorkOrder={showWorkOrder} />
+              <SaleDocumentDetails sale={sale} showJobNo={showJobNo} showWorkOrder={showWorkOrder} />
             </div>
             {showComplianceDetails ? (
               <div className="border-l border-slate-300 px-1.5 py-1.5">
@@ -364,7 +367,7 @@ function SalePrintPage({
           ) : (
             <div className="min-h-[5rem] border-l border-slate-300 px-1.5 py-1">
               <div className="space-y-1">
-                <SaleDocumentDetails sale={sale} showWorkOrder={showWorkOrder} />
+                <SaleDocumentDetails sale={sale} showJobNo={showJobNo} showWorkOrder={showWorkOrder} />
               </div>
               {showComplianceDetails ? (
                 <div className="mt-2 border-t border-slate-300 pt-2">
@@ -676,7 +679,7 @@ function PrintPair({
   );
 }
 
-function SaleDocumentDetails({ sale, showWorkOrder }: { sale: Sale; showWorkOrder: boolean }) {
+function SaleDocumentDetails({ sale, showJobNo, showWorkOrder }: { sale: Sale; showJobNo: boolean; showWorkOrder: boolean }) {
   return (
     <>
       <PrintPair label="Invoice No:" valueClassName="text-[11px]">
@@ -684,6 +687,7 @@ function SaleDocumentDetails({ sale, showWorkOrder }: { sale: Sale; showWorkOrde
       </PrintPair>
       <PrintPair label="Date:">{formatDate(sale.issuedOn)}</PrintPair>
       {showWorkOrder ? <PrintPair label="Work Order:">{sale.workOrderNo || "-"}</PrintPair> : null}
+      {showJobNo ? <PrintPair label="Job No:" valueClassName="whitespace-pre-wrap break-words">{sale.customJobNo || "-"}</PrintPair> : null}
     </>
   );
 }

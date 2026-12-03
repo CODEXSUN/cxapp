@@ -1374,7 +1374,8 @@ function tenantAppAccessFromRegistry(apps: PlatformApp[] | undefined): TenantApp
         app.appId === "application" ||
         app.appId === "billing" ||
         app.appId === "mail" ||
-        app.appId === "task-manager"
+        app.appId === "task-manager" ||
+        app.appId === "texlabs"
     )
     .map((app) => {
       const local =

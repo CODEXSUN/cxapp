@@ -354,14 +354,14 @@ export class PurchaseRepository {
         INSERT INTO billing_purchases (
           uuid, company_id, financial_year_id, line_number, purchase_number, supplier_id,
           supplier_bill_number, supplier_bill_date,
-          billing_address_id, shipping_address_id, work_order_id, ledger_id, tax_type,
+          billing_address_id, shipping_address_id, custom_job_no, work_order_id, ledger_id, tax_type,
           currency_id, purchase_date, subtotal, tax_amount, round_off, amount, terms, notes, status,
           purchase_eway_json, purchase_einvoice_json
         ) VALUES (
           ${uuid}, ${input.companyId}, ${input.financialYearId}, ${lineNumber}, ${input.invoiceNumber},
           ${input.supplierId}, ${input.supplierBillNo ?? null}, ${input.supplierBillDate || null},
           ${input.billingAddressId}, ${input.shippingAddressId},
-          ${input.workOrderId}, ${input.ledgerId}, ${input.taxType ?? "cgst-sgst"},
+          ${input.customJobNo ?? ""}, ${input.workOrderId}, ${input.ledgerId}, ${input.taxType ?? "cgst-sgst"},
           ${input.currencyId}, ${input.issuedOn}, ${totals.subtotal}, ${totals.taxAmount},
           ${input.roundOff ?? 0}, ${totals.amount}, ${input.terms ?? ""}, ${input.notes}, ${input.status},
           ${JSON.stringify(input.eway ?? emptyPurchaseEway())},
@@ -399,7 +399,7 @@ export class PurchaseRepository {
           supplier_bill_number = ${input.supplierBillNo ?? null},
           supplier_bill_date = ${input.supplierBillDate || null},
           billing_address_id = ${input.billingAddressId}, shipping_address_id = ${input.shippingAddressId},
-          work_order_id = ${input.workOrderId}, ledger_id = ${input.ledgerId},
+          custom_job_no = ${input.customJobNo ?? ""}, work_order_id = ${input.workOrderId}, ledger_id = ${input.ledgerId},
           tax_type = ${input.taxType ?? "cgst-sgst"}, currency_id = ${input.currencyId},
           purchase_date = ${input.issuedOn}, subtotal = ${totals.subtotal}, tax_amount = ${totals.taxAmount},
           round_off = ${input.roundOff ?? 0}, amount = ${totals.amount}, terms = ${input.terms ?? ""},
@@ -547,6 +547,7 @@ export class PurchaseRepository {
       taxType: row.tax_type,
       terms: row.terms ?? "",
       updatedAt: row.updated_at,
+      customJobNo: row.custom_job_no ?? "",
       workOrderId: row.work_order_id,
       workOrderNo: row.work_order_no ?? ""
     };

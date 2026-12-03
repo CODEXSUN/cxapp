@@ -134,6 +134,7 @@ export function PurchasePrintDocument({
           showDc={showDc}
           showPo={showPo}
           showSize={showSize}
+          showJobNo={billingSettings?.customise.quotationCustomJobNo === true}
           showWorkOrder={showWorkOrder}
           terms={terms}
           purchase={purchase}
@@ -157,6 +158,7 @@ function PurchasePrintPage({
   showDc,
   showPo,
   showSize,
+  showJobNo,
   showWorkOrder,
   terms,
   purchase
@@ -174,6 +176,7 @@ function PurchasePrintPage({
   showDc: boolean;
   showPo: boolean;
   showSize: boolean;
+  showJobNo: boolean;
   showWorkOrder: boolean;
   terms: string;
   purchase: Purchase;
@@ -218,7 +221,7 @@ function PurchasePrintPage({
 
         {addressMode === "billing_and_shipping" ? (
           <section className="space-y-1 border-b border-slate-300 px-1.5 py-1.5 text-[10px]">
-            <PurchaseDocumentDetails purchase={purchase} showWorkOrder={showWorkOrder} />
+            <PurchaseDocumentDetails purchase={purchase} showJobNo={showJobNo} showWorkOrder={showWorkOrder} />
           </section>
         ) : null}
 
@@ -243,7 +246,7 @@ function PurchasePrintPage({
           <div className="border-t border-slate-300 px-1.5 py-1.5 sm:border-l sm:border-slate-300 sm:border-t-0">
             {addressMode === "billing_only" ? (
               <div className="space-y-1">
-                <PurchaseDocumentDetails purchase={purchase} showWorkOrder={showWorkOrder} />
+                <PurchaseDocumentDetails purchase={purchase} showJobNo={showJobNo} showWorkOrder={showWorkOrder} />
               </div>
             ) : (
               <>
@@ -555,16 +558,18 @@ function PrintPair({ children, label }: { children: string; label: string }) {
   return (
     <div className="grid grid-cols-[5rem_1fr] gap-x-2">
       <span>{label}</span>
-      <span className="font-semibold">{children}</span>
+      <span className="whitespace-pre-wrap break-words font-semibold">{children}</span>
     </div>
   );
 }
 
 function PurchaseDocumentDetails({
   purchase,
+  showJobNo,
   showWorkOrder
 }: {
   purchase: Purchase;
+  showJobNo: boolean;
   showWorkOrder: boolean;
 }) {
   return (
@@ -578,6 +583,7 @@ function PurchaseDocumentDetails({
       {showWorkOrder ? (
         <PrintPair label="Work Order:">{purchase.workOrderNo || "-"}</PrintPair>
       ) : null}
+      {showJobNo ? <PrintPair label="Job No:">{purchase.customJobNo || "-"}</PrintPair> : null}
     </>
   );
 }

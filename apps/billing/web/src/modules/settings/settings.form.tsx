@@ -11,6 +11,7 @@ const layoutKeys: Array<keyof BillingDocumentLayoutSettings> = [
   "useSize",
   "useEinvoice",
   "useEway",
+  "showDiscount",
   "useWorkOrder"
 ];
 
@@ -56,7 +57,7 @@ export function SalesSettingsForm({
             <WorkspaceSwitchCard
               checked={settings.layout[key]}
               key={key}
-              label={key.replace(/^use/, "")}
+              label={key === "showDiscount" ? "Show discount" : key.replace(/^use/, "")}
               onCheckedChange={(checked) => patchLayout(key, checked)}
             />
           ))}

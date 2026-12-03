@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger
 } from "@cxapp/ui/components/dropdown-menu";
 import { Input } from "@cxapp/ui/components/input";
+import { useBillingSettings } from "../settings";
 import { Textarea } from "@cxapp/ui/components/textarea";
 import { cn } from "@cxapp/ui/lib/utils";
 import {
@@ -109,6 +110,7 @@ export function SalesFormView({ model }: { model: ReturnType<typeof useSalesForm
     editingAddressKind,
     contactAddressSaveMutation
   } = model;
+  const billingSettings = useBillingSettings().data;
   const tabs: WorkspaceAnimatedTab[] = [
     {
       value: "details",
@@ -227,6 +229,16 @@ export function SalesFormView({ model }: { model: ReturnType<typeof useSalesForm
                         </button>
                       ) : undefined
                     }
+                  />
+                </Field>
+              ) : null}
+              {billingSettings?.customise.quotationCustomJobNo ? (
+                <Field label="Job No">
+                  <Textarea
+                    rows={4}
+                    maxLength={20000}
+                    value={form.customJobNo ?? ""}
+                    onChange={(event) => patch({ customJobNo: event.target.value })}
                   />
                 </Field>
               ) : null}

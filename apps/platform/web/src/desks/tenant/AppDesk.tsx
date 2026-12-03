@@ -11,11 +11,7 @@ import {
 } from "react";
 import {
   Building2Icon,
-  CreditCardIcon,
-  LayersIcon,
   LayoutDashboardIcon,
-  ListChecksIcon,
-  MailIcon,
   RocketIcon,
   Settings2Icon,
   ShieldCheckIcon,
@@ -86,6 +82,9 @@ const loadAccountingModule = () => import("@cxapp/accounts-web/modules/accountin
 const loadBlogModule = () => import("@codexsun/blog/web");
 const AuditorOverviewWorkspace = lazyWorkspace(() =>
   import("@cxapp/auditor-web/modules/overview").then((module) => module.AuditorOverviewWorkspace)
+);
+const TexlabsOverviewWorkspace = lazyWorkspace(() =>
+  import("@cxapp/texlabs-web/modules/overview").then((module) => module.TexlabsOverviewWorkspace)
 );
 
 const billingWorkspacePreloaders = [
@@ -370,6 +369,7 @@ const TenantRolePermissionWorkspace = lazy(() =>
 
 type AppPage =
   | "auditor.overview"
+  | "texlabs.overview"
   | "blog.overview"
   | "blog.articles"
   | "application.overview"
@@ -500,7 +500,8 @@ export function AppDesk() {
   });
   const appSafePage = page.startsWith("devkit")
     ? pageForApp(landingApp)
-    : page.startsWith("blog") && !switchableApps.includes("blog")
+    : (page.startsWith("blog") && !switchableApps.includes("blog")) ||
+      (page.startsWith("texlabs") && !switchableApps.includes("texlabs"))
       ? pageForApp(landingApp)
       : page.startsWith("accounts") && !switchableApps.includes("accounts")
         ? pageForApp(landingApp)
@@ -791,6 +792,7 @@ export function AppDesk() {
               <BlogsEditorWorkspace host={blogEditorHost} />
             ) : null}
             {safePage === "auditor.overview" ? <AuditorOverviewWorkspace /> : null}
+            {safePage === "texlabs.overview" ? <TexlabsOverviewWorkspace /> : null}
             {safePage === "application.overview" ? (
               <ApplicationOverview signedInUser={signedInUser} />
             ) : null}
@@ -950,6 +952,7 @@ function pageFromUrl(landingApp: PlatformAppId | null): AppPage {
   const key = `${app}.${children.filter(Boolean).join(".") || "overview"}`;
   if (
     key === "auditor.overview" ||
+    key === "texlabs.overview" ||
     key === "blog.overview" ||
     key === "blog.articles" ||
     key === "application.overview" ||
@@ -1033,54 +1036,7 @@ function LandingDesk({
     setDraftLandingApp(landingApp);
   }, [landingApp]);
 
-  const choices = enabledApps.map((appId) => ({
-    description:
-      appId === "billing"
-        ? "Sales, purchase, receipt, payment, report, master, common, and billing settings."
-        : appId === "accounts"
-          ? "Chart of accounts, ledger groups, ledgers, journal, and accounting overview."
-          : appId === "mail"
-            ? "Inbox, compose, scheduled delivery, sent history, failures, and mail settings."
-            : "Shared workspace, company setup, roles, and cross-app launch desk.",
-    icon:
-      appId === "billing"
-        ? CreditCardIcon
-        : appId === "accounts"
-          ? LayersIcon
-          : appId === "mail"
-            ? MailIcon
-            : appId === "task-manager"
-              ? ListChecksIcon
-              : LayoutDashboardIcon,
-    iconClass:
-      appId === "billing"
-        ? "bg-emerald-600 text-white"
-        : appId === "accounts"
-          ? "bg-cyan-600 text-white"
-          : appId === "mail"
-            ? "bg-sky-600 text-white"
-            : appId === "task-manager"
-              ? "bg-violet-600 text-white"
-              : "bg-slate-950 text-white",
-    id: appId,
-    label:
-      appId === "billing"
-        ? "Billing"
-        : appId === "accounts"
-          ? "Accounts"
-          : appId === "mail"
-            ? "Mail"
-            : appId === "task-manager"
-              ? "Task Manager"
-              : "Application"
-  })) satisfies Array<{
-    description: string;
-    icon: typeof LayoutDashboardIcon;
-    iconClass: string;
-    id: PlatformAppId;
-    label: string;
-  }>;
-
+  const choices = platformAppRegistry.filter((app) => enabledApps.includes(app.id));
   return (
     <section className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -1130,7 +1086,7 @@ function LandingDesk({
               >
                 <RadioGroupItem value={choice.id} className="mt-1" />
                 <span
-                  className={`grid size-10 shrink-0 place-items-center rounded-md ${choice.iconClass}`}
+                  className={`grid size-10 shrink-0 place-items-center rounded-md ${choice.accentClass} text-white`}
                 >
                   <Icon className="size-5" />
                 </span>
@@ -1442,6 +1398,7 @@ function renderOwnedCommonMasterPage(page: AppPage) {
 function titleForPage(page: AppPage) {
   const labels: Partial<Record<AppPage, string>> = {
     "auditor.overview": "Overview",
+    "texlabs.overview": "Overview",
     "blog.overview": "Dashboard",
     "blog.articles": "Articles",
     "application.overview": "Overview",
@@ -1565,6 +1522,7 @@ function appFromPage(
   enabledApps: PlatformAppId[]
 ): PlatformAppId {
   if (page.startsWith("auditor")) return enabledApps.includes("auditor") ? "auditor" : landingApp;
+  if (page.startsWith("texlabs")) return enabledApps.includes("texlabs") ? "texlabs" : landingApp;
   if (page.startsWith("blog")) return enabledApps.includes("blog") ? "blog" : landingApp;
   if (page.startsWith("core.organisation")) return "application";
   if (page.startsWith("billing") || page.startsWith("core"))

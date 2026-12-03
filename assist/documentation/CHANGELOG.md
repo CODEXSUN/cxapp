@@ -11,11 +11,11 @@
 
 ## Version State
 
-Current version: 1.0.85
+Current version: 1.0.86
 
-Release tag: v-1.0.85
+Release tag: v-1.0.86
 
-Changelog label: v 1.0.85
+Changelog label: v 1.0.86
 
 This changelog starts fresh from the cleaned CODEXSUN foundation. Earlier copied application history was intentionally removed because it did not represent the current workspace.
 
@@ -28,6 +28,22 @@ Records schema, migration, seed, tenant provisioning, and data compatibility cha
 #### App Codebase Changes
 
 Records UI, API, service logic, tooling, packaging, and documentation changes.
+
+## v-1.0.86
+
+### [v 1.0.86] 2026-12-03 11:23 am - Update quotation documents, extend Job No and add Texlabs
+
+#### Database Changes
+
+- Added nullable Job No columns to sales and purchases and a nullable discount-visibility column to quotations. A restored local database backup passed migration preflight and forward migrations across 13 registered tenants.
+
+#### App Codebase Changes
+
+- Quotation preview and PDF use the HSN/SAC heading and preserve stored codes, including leading zeros. The no-GST quotation discount setting defaults off for new documents and supports per-document overrides. Hidden discounts retain their values and continue to affect totals.
+- Sales and Purchase entry and print views honor the existing Job No setting. A quotation carries its Job No into a converted sale. Local save/reopen, conversion, and PDF checks covered visible and hidden fields.
+- Registered Texlabs in the tenant launcher, landing settings, administration forms, and web image. Its overview describes sample receipt, test requests, results review, and report delivery. Browser checks covered launch, direct navigation, reload, disabled tenants, and signed-out and staff-only sessions.
+- Local Docker startup audit on December 3 measured 9m 41s from engine start to both endpoints returning HTTP 200. Container restore took 2m 55s, BuildKit initialization took 2m 04s, and MariaDB took 7m 10s to accept connections while recovering on the shared HDD. These intervals overlap. No startup tuning shipped in this release.
+- Release checks passed for workspace versions, typechecking and lint, the production build, and the composed API on a seeded local fixture. A separate restored-data check verified the backup and migration path.
 
 ## v-1.0.85
 

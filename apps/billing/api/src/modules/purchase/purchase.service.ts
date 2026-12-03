@@ -100,7 +100,7 @@ export class PurchaseService {
     const current = await this.repository.get(databaseName, id);
     if (!current) return null;
     assertBillingEntryEditable(current.status, "purchases");
-    const normalized = normalizePurchaseInput({ ...input, status: current.status });
+    const normalized = normalizePurchaseInput({ ...input, customJobNo: input.customJobNo ?? current.customJobNo, status: current.status });
     await this.validateReferences(databaseName, normalized);
     const duplicateId = await this.repository.findByPurchaseNumber(
       databaseName,
@@ -418,6 +418,7 @@ export function normalizePurchaseInput(input: PurchaseSavePayload): PurchaseSave
     status: input.status,
     taxType: input.taxType ?? "cgst-sgst",
     terms: input.terms?.trim() ?? "",
+    customJobNo: input.customJobNo?.trim() ?? "",
     workOrderId: positiveOrNull(input.workOrderId),
     workOrderNo: input.workOrderNo?.trim().toUpperCase() ?? "",
     supplierPhone: input.supplierPhone.trim()

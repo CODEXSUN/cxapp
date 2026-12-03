@@ -167,3 +167,13 @@ export async function migrateQuotationCustomisation<Database>(database: Kysely<D
   await sql`ALTER TABLE billing_quotation_items
     ADD COLUMN IF NOT EXISTS discount VARCHAR(32) NOT NULL DEFAULT ''`.execute(database);
 }
+
+export const quotationDiscountVisibilityMigration = {
+  key: "billing.quotation-discount-visibility-v1",
+  description: "Store the quotation line-discount column visibility."
+};
+
+export async function migrateQuotationDiscountVisibility<Database>(database: Kysely<Database>) {
+  await sql`ALTER TABLE billing_quotations
+    ADD COLUMN IF NOT EXISTS show_discount TINYINT(1) NULL`.execute(database);
+}

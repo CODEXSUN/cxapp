@@ -368,14 +368,14 @@ export class QuotationRepository {
         INSERT INTO billing_quotations (
           uuid, company_id, financial_year_id, line_number, quotation_number, customer_id,
           billing_address_id, shipping_address_id, work_order_id, ledger_id, tax_type,
-          currency_id, quotation_date, subtotal, tax_amount, round_off, amount, terms, notes, status, final_discount, custom_job_no
+          currency_id, quotation_date, subtotal, tax_amount, round_off, amount, terms, notes, status, show_discount, final_discount, custom_job_no
         ) VALUES (
           ${uuid}, ${input.companyId}, ${input.financialYearId}, ${lineNumber}, ${input.quotationNumber},
           ${input.customerId}, ${input.billingAddressId}, ${input.shippingAddressId},
           ${input.workOrderId}, ${input.ledgerId}, ${input.taxType ?? "cgst-sgst"},
           ${input.currencyId}, ${input.date}, ${totals.subtotal}, ${totals.taxAmount},
           ${input.roundOff ?? 0}, ${totals.amount}, ${input.terms ?? ""}, ${input.notes}, ${input.status},
-          ${input.finalDiscount ?? ""}, ${input.customJobNo ?? ""}
+          ${input.showDiscount ? 1 : 0}, ${input.finalDiscount ?? ""}, ${input.customJobNo ?? ""}
         )
       `.execute(transaction);
           const quotationId = Number(inserted.insertId);
@@ -412,7 +412,7 @@ export class QuotationRepository {
           quotation_date = ${input.date}, subtotal = ${totals.subtotal}, tax_amount = ${totals.taxAmount},
           round_off = ${input.roundOff ?? 0}, amount = ${totals.amount}, terms = ${input.terms ?? ""},
           notes = ${input.notes}, status = ${input.status},
-          final_discount = ${input.finalDiscount ?? ""}, custom_job_no = ${input.customJobNo ?? ""}, updated_at = CURRENT_TIMESTAMP(3)
+          show_discount = ${input.showDiscount ? 1 : 0}, final_discount = ${input.finalDiscount ?? ""}, custom_job_no = ${input.customJobNo ?? ""}, updated_at = CURRENT_TIMESTAMP(3)
         WHERE id = ${existing.id}
       `.execute(transaction);
       await sql`DELETE FROM billing_quotation_items WHERE quotation_id = ${existing.id}`.execute(
@@ -549,6 +549,7 @@ export class QuotationRepository {
       lineNumber: row.line_number,
       notes: row.notes ?? "",
       roundOff: money(row.round_off),
+      showDiscount: row.show_discount === null ? row.tax_type === "none" : Boolean(row.show_discount),
       customJobNo: row.custom_job_no ?? "",
       finalDiscount: row.final_discount,
       finalDiscountAmount: row.final_discount
