@@ -56,7 +56,7 @@ export function BillingDocumentHeader({
           style={{
             color: letterhead.companyColor,
             fontFamily: letterhead.companyFont,
-            fontSize: `${Math.max(10, letterhead.companySize)}px`
+            fontSize: `calc(${Math.max(10, letterhead.companySize)}px + var(--billing-paper-step, 0pt))`
           }}
         >
           {company ? companyBrandName(company) : "Company"}
@@ -68,7 +68,7 @@ export function BillingDocumentHeader({
             style={{
               color: letterhead.addressColor,
               fontFamily: letterhead.addressFont,
-              fontSize: `${Math.max(7, letterhead.addressSize)}px`
+              fontSize: `calc(${Math.max(7, letterhead.addressSize)}px + var(--billing-paper-step, 0pt))`
             }}
           >
             {line}
@@ -80,7 +80,7 @@ export function BillingDocumentHeader({
             style={{
               color: letterhead.addressColor,
               fontFamily: letterhead.addressFont,
-              fontSize: `${Math.max(7, letterhead.contactSize)}px`
+              fontSize: `calc(${Math.max(7, letterhead.contactSize)}px + var(--billing-paper-step, 0pt))`
             }}
           >
             {contacts}
@@ -92,7 +92,7 @@ export function BillingDocumentHeader({
             style={{
               color: letterhead.addressColor,
               fontFamily: letterhead.addressFont,
-              fontSize: `${Math.max(7, letterhead.taxSize)}px`
+              fontSize: `calc(${Math.max(7, letterhead.taxSize)}px + var(--billing-paper-step, 0pt))`
             }}
           >
             GSTIN/UIN: {company.gstin}

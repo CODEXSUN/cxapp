@@ -1,6 +1,6 @@
 {
   "name": "@cxapp/billing-api",
-  "version": "1.0.86",
+  "version": "1.0.87",
   "private": true,
   "type": "module",
   "exports": {
@@ -12,7 +12,7 @@
     "lint": "eslint src --ext .ts"
   },
   "dependencies": {
-    "@cxapp/framework": "^1.0.86",
+    "@cxapp/framework": "^1.0.87",
     "fastify": "^5.12.8",
     "kysely": "^0.29.9",
     "mysql2": "^3.24.6",

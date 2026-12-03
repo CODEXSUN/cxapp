@@ -14,6 +14,7 @@ export const salesSettingsSchema = z.object({
     useEway: z.boolean(),
     usePo: z.boolean(),
     useSize: z.boolean(),
+    classificationHeading: z.enum(["auto", "HSN", "SAC"]).default("auto"),
     showDiscount: z.boolean().default(false),
     useWorkOrder: z.boolean()
   }),

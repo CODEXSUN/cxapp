@@ -9,6 +9,8 @@ export type BillingPrintParticularLines = {
 };
 
 const BILLING_PRINT_ITEMS_PER_PAGE = 12;
+// Reserve space for totals, terms and signature blocks below the final item table.
+const BILLING_PRINT_FINAL_PAGE_ITEMS = 8;
 const BILLING_PRINT_EXTENDED_FIRST_PAGE_ITEMS = 15;
 const BILLING_PRINT_MINIMUM_CONTINUATION_ITEMS = 4;
 const BILLING_PRINT_LINES_PER_ITEM = 3;
@@ -16,44 +18,21 @@ const BILLING_PRINT_PARTICULARS_CHARACTERS_PER_LINE = 42;
 
 export function paginateBillingPrintItems<T>(items: readonly T[]) {
   const indexedItems = items.map((item, index) => ({ item, index }));
-  const itemCount = indexedItems.length;
-
-  if (itemCount <= BILLING_PRINT_ITEMS_PER_PAGE) {
-    return [indexedItems];
+  const pages: Array<Array<BillingPrintPageItem<T>>> = [];
+  let cursor = 0;
+  while (indexedItems.length - cursor > BILLING_PRINT_FINAL_PAGE_ITEMS) {
+    const capacity = cursor === 0 ? BILLING_PRINT_EXTENDED_FIRST_PAGE_ITEMS : BILLING_PRINT_ITEMS_PER_PAGE;
+    const count = Math.min(capacity, indexedItems.length - cursor - BILLING_PRINT_MINIMUM_CONTINUATION_ITEMS);
+    pages.push(indexedItems.slice(cursor, cursor + count));
+    cursor += count;
   }
-
-  if (itemCount <= BILLING_PRINT_EXTENDED_FIRST_PAGE_ITEMS) {
-    return [
-      indexedItems.slice(0, BILLING_PRINT_ITEMS_PER_PAGE),
-      indexedItems.slice(BILLING_PRINT_ITEMS_PER_PAGE)
-    ];
-  }
-
-  const firstPageSize = Math.min(
-    BILLING_PRINT_EXTENDED_FIRST_PAGE_ITEMS,
-    itemCount - BILLING_PRINT_MINIMUM_CONTINUATION_ITEMS
-  );
-  const pages: Array<Array<BillingPrintPageItem<T>>> = [indexedItems.slice(0, firstPageSize)];
-  let cursor = firstPageSize;
-
-  while (itemCount - cursor > BILLING_PRINT_ITEMS_PER_PAGE) {
-    const remainingItems = itemCount - cursor;
-    const itemsAfterFullPage = remainingItems - BILLING_PRINT_ITEMS_PER_PAGE;
-    const pageSize =
-      itemsAfterFullPage < BILLING_PRINT_MINIMUM_CONTINUATION_ITEMS
-        ? remainingItems - BILLING_PRINT_MINIMUM_CONTINUATION_ITEMS
-        : BILLING_PRINT_ITEMS_PER_PAGE;
-    pages.push(indexedItems.slice(cursor, cursor + pageSize));
-    cursor += pageSize;
-  }
-
   pages.push(indexedItems.slice(cursor));
   return pages;
 }
 
 export function getBillingPrintDummyLineCount(
   particulars: readonly BillingPrintParticularLines[],
-  itemsPerPage = BILLING_PRINT_ITEMS_PER_PAGE
+  itemsPerPage = BILLING_PRINT_FINAL_PAGE_ITEMS
 ) {
   const missingItemLines =
     Math.max(0, itemsPerPage - particulars.length) * BILLING_PRINT_LINES_PER_ITEM;

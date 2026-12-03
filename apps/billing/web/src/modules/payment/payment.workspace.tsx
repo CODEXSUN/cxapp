@@ -272,6 +272,7 @@ function PaymentShow({
   const activityQuery = usePaymentActivity(payment.id);
   return (
     <WorkspacePage
+      className="billing-document-print-page"
       action={
         <div className="flex gap-2">
           {canEditBillingEntry(payment.status, canEditEntries, canEditFinalizedEntries) ? (
@@ -298,7 +299,7 @@ function PaymentShow({
       onBack={onBack}
       title={payment.paymentNumber}
     >
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="billing-print-area grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
         <PaymentPrint payment={payment} />
         <div className="rounded-md border bg-card p-5">
           <div className="flex items-center justify-between">
@@ -316,7 +317,7 @@ function PaymentShow({
           </dl>
         </div>
       </div>
-      <WorkspaceShowCard title="Activity">
+      <WorkspaceShowCard className="print:hidden" title="Activity">
         <div className="divide-y divide-border/60">
           {activityQuery.isLoading ? (
             <GlobalLoader className="min-h-28" fullScreen={false} />

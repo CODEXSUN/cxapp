@@ -11,11 +11,11 @@
 
 ## Version State
 
-Current version: 1.0.86
+Current version: 1.0.87
 
-Release tag: v-1.0.86
+Release tag: v-1.0.87
 
-Changelog label: v 1.0.86
+Changelog label: v 1.0.87
 
 This changelog starts fresh from the cleaned CODEXSUN foundation. Earlier copied application history was intentionally removed because it did not represent the current workspace.
 
@@ -28,6 +28,20 @@ Records schema, migration, seed, tenant provisioning, and data compatibility cha
 #### App Codebase Changes
 
 Records UI, API, service logic, tooling, packaging, and documentation changes.
+
+## v-1.0.87
+
+### [v 1.0.87] 2026-12-03 12:37 pm - Configure billing classification headings and enlarge printed documents
+
+#### Database Changes
+
+- Database update: No (manual).
+
+#### App Codebase Changes
+
+- Sales, Purchase and Export Sales show the stored classification code in entry rows, saved views, previews and PDFs. Billing Settings can select HSN, SAC or a heading based on product type. Mixed and indeterminate documents use HSN/SAC in automatic mode. Quotation retains its fixed HSN/SAC heading.
+- Increased preview and printed text by one point for Quotation, Sales, Purchase, Export Sales, Payment and Receipt, and adjusted line spacing and pagination. Local checks covered 36 classification cases and 40 A4 PDFs at full scale. The 39-line Quotation, Sales, Purchase and Export Sales fixtures each produced four pages, matching preview.
+- Verified settings persistence, leading-zero codes, code-only cells and the composed API. The classification preference uses the existing billing settings store.
 
 ## v-1.0.86
 

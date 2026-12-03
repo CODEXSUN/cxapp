@@ -406,13 +406,21 @@ export async function runQuotationE2e() {
         (await service.list(databaseName)).some((item) => item.id === otherScopeQuotation.id),
         false
       );
+      assert.equal(initial.layout.classificationHeading, "auto");
+      for (const classificationHeading of ["HSN", "SAC", "auto"] as const) {
+        await settings.saveBillingSettings(databaseName, 1, {
+          ...initial, layout: { ...initial.layout, classificationHeading }
+        });
+        const reloaded = await new BillingSettingsService().getBillingSettings(databaseName, 1);
+        assert.equal(reloaded.layout.classificationHeading, classificationHeading);
+      }
       const goods = payload.items[0]!;
       const serviceLine = {
         ...goods,
         productId: 2,
         productName: "E2E Service",
         hsnCodeId: 2,
-        hsnCode: "9987"
+        hsnCode: "009987"
       };
       const sales = new SalesService();
       const exports = new ExportSalesService();
@@ -549,7 +557,7 @@ const parentRecords = [
   "INSERT INTO core_currencies VALUES (1, 'INR', 'active')",
   "INSERT INTO core_product_types VALUES (1, 'Goods'), (2, 'Service')",
   "INSERT INTO core_products VALUES (1, 'E2E Product', 1, 1, 1, 1, 'active', NULL), (2, 'E2E Service', 2, 2, 1, 1, 'active', NULL)",
-  "INSERT INTO core_hsn_codes VALUES (1, '6109', 'active'), (2, '9987', 'active')",
+  "INSERT INTO core_hsn_codes VALUES (1, '6109', 'active'), (2, '009987', 'active')",
   "INSERT INTO core_colours VALUES (1, 'Blue', 'active')",
   "INSERT INTO core_sizes VALUES (1, 'M', 'active')",
   "INSERT INTO core_units VALUES (1, 'Nos', 'active')",

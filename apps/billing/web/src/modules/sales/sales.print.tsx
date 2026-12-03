@@ -1,4 +1,5 @@
-import { classificationHeading, formatClassificationCode } from "../../shared/classification-code";
+import "../../shared/document/billing-paper.css";
+import { classificationHeading } from "../../shared/classification-code";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { WorkspacePrintSheet } from "@cxapp/ui/workspace/print";
@@ -191,7 +192,7 @@ export function SalePrintDocument({ copy, sale }: { copy: SalePrintCopy; sale: S
   const terms = resolveBillingPrintTerms(billingSettings, "sales", sale.terms);
 
   return (
-    <WorkspacePrintSheet className="billing-print-document">
+    <WorkspacePrintSheet className="billing-print-document billing-paper">
       {pages.map((items, pageIndex) => (
         <SalePrintPage
           key={`sale-print-page-${pageIndex}`}
@@ -212,6 +213,7 @@ export function SalePrintDocument({ copy, sale }: { copy: SalePrintCopy; sale: S
           showDc={showDc}
           complianceFields={complianceFields}
           showComplianceDetails={showComplianceDetails}
+          codeHeading={classificationHeading(sale.items, billingSettings?.layout.classificationHeading)}
           showPo={showPo}
           showSize={showSize}
           showJobNo={billingSettings?.customise.quotationCustomJobNo === true}
@@ -242,6 +244,7 @@ function SalePrintPage({
   showDc,
   complianceFields,
   showComplianceDetails,
+  codeHeading,
   showPo,
   showSize,
   showJobNo,
@@ -266,6 +269,7 @@ function SalePrintPage({
   showDc: boolean;
   complianceFields: ReturnType<typeof saleCompliancePrintFields>;
   showComplianceDetails: boolean;
+  codeHeading: string;
   showPo: boolean;
   showSize: boolean;
   showJobNo: boolean;
@@ -282,7 +286,7 @@ function SalePrintPage({
     ...(showPo ? ["PO"] : []),
     ...(showDc ? ["DC"] : []),
     "Particulars",
-    classificationHeading(sale.items),
+    codeHeading,
     "Qty",
     "Rate",
     "Taxable",
@@ -551,7 +555,7 @@ function SalePrintItemRow({
         ) : null}
       </td>
       <td className="whitespace-nowrap border-r border-slate-300 px-1 text-center">
-        {formatClassificationCode(item.hsnCode, item.productTypeName)}
+        {item.hsnCode?.trim()}
       </td>
       <td className="border-r border-slate-300 px-1 text-center">{item.quantity}</td>
       <td className="border-r border-slate-300 px-1 text-right">{money(item.rate)}</td>

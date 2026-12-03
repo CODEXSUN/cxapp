@@ -1,4 +1,4 @@
-import { classificationHeading, formatClassificationCode } from "../../shared/classification-code";
+import { classificationHeading, classificationLabel } from "../../shared/classification-code";
 import { Button } from "@cxapp/ui/components/button";
 import { Input } from "@cxapp/ui/components/input";
 import { cn } from "@cxapp/ui/lib/utils";
@@ -187,6 +187,11 @@ export function PurchaseItemsSection({
                     ) : undefined
                   }
                 />
+                {draft.hsnCode?.trim() && draft.hsnCode.trim() !== "-" ? (
+                  <span className="text-xs text-muted-foreground">
+                    {classificationLabel(draft.productTypeName)} {draft.hsnCode.trim()}
+                  </span>
+                ) : null}
               </Field>
               <Field label="Description">
                 <Input
@@ -290,7 +295,7 @@ export function PurchaseItemsSection({
                   ...(showPo ? ["PO"] : []),
                   ...(showDc ? ["DC"] : []),
                   "Particulars",
-                  classificationHeading(items),
+                  classificationHeading(items, settings.classificationHeading),
                   ...(showColour ? ["Colour"] : []),
                   ...(showSize ? ["Size"] : []),
                   "Qty",
@@ -333,7 +338,7 @@ export function PurchaseItemsSection({
                       {[item.productName, item.description].filter(Boolean).join(" - ")}
                     </td>
                     <td className="border-r border-border/70 px-3 py-2 text-center">
-                      {formatClassificationCode(item.hsnCode, item.productTypeName) || "-"}
+                      {item.hsnCode?.trim() || "-"}
                     </td>
                     {showColour ? (
                       <td className="border-r border-border/70 px-3 py-2">{item.colour || "-"}</td>

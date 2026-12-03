@@ -4,7 +4,7 @@ import { WorkspaceFormField, WorkspaceFormPanel, WorkspaceSelect } from "@cxapp/
 import { WorkspaceSwitchCard } from "@cxapp/ui/workspace/status";
 import type { BillingDocumentLayoutSettings, BillingSettings } from "./settings.types";
 
-const layoutKeys: Array<keyof BillingDocumentLayoutSettings> = [
+const layoutKeys: Array<Exclude<keyof BillingDocumentLayoutSettings, "classificationHeading">> = [
   "usePo",
   "useDc",
   "useColour",
@@ -26,7 +26,7 @@ export function SalesSettingsForm({
   onSave: () => void;
   settings: BillingSettings;
 }) {
-  function patchLayout(key: keyof BillingDocumentLayoutSettings, checked: boolean) {
+  function patchLayout(key: Exclude<keyof BillingDocumentLayoutSettings, "classificationHeading">, checked: boolean) {
     onChange({
       ...settings,
       layout: {

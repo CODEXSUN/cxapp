@@ -23,6 +23,7 @@ export type BillingDocumentLayoutSettings = {
   useEway: boolean;
   usePo: boolean;
   useSize: boolean;
+  classificationHeading: "auto" | "HSN" | "SAC";
   showDiscount: boolean;
   useWorkOrder: boolean;
 };
@@ -80,6 +81,7 @@ export const defaultBillingDocumentLayoutSettings: BillingDocumentLayoutSettings
   useEway: true,
   usePo: false,
   useSize: true,
+  classificationHeading: "auto",
   showDiscount: false,
   useWorkOrder: true
 };

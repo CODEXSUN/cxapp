@@ -1,3 +1,4 @@
+import "../../shared/document/billing-paper.css";
 import { defaultBillingGstDeclaration } from "../settings/settings.types";
 import { useEffect, useRef } from "react";
 import { WorkspacePrintSheet } from "@cxapp/ui/workspace/print";
@@ -126,7 +127,7 @@ export function QuotationPrintDocument({
     : resolvedTerms;
 
   return (
-    <WorkspacePrintSheet className="billing-print-document">
+    <WorkspacePrintSheet className="billing-print-document billing-paper">
       {pages.map((items, pageIndex) => (
         <QuotationPrintPage
           key={`quotation-print-page-${pageIndex}`}

@@ -1,4 +1,5 @@
-import { classificationHeading, formatClassificationCode } from "../../shared/classification-code";
+import "../../shared/document/billing-paper.css";
+import { classificationHeading } from "../../shared/classification-code";
 import { useEffect, useRef } from "react";
 import { WorkspacePrintSheet } from "@cxapp/ui/workspace/print";
 import { ArrowLeft, Printer, RefreshCw } from "lucide-react";
@@ -117,7 +118,7 @@ export function PurchasePrintDocument({
   const terms = resolveBillingPrintTerms(billingSettings, "purchase", purchase.terms);
 
   return (
-    <WorkspacePrintSheet className="billing-print-document">
+    <WorkspacePrintSheet className="billing-print-document billing-paper">
       {pages.map((items, pageIndex) => (
         <PurchasePrintPage
           key={`purchase-print-page-${pageIndex}`}
@@ -132,6 +133,7 @@ export function PurchasePrintDocument({
           bankAccount={primaryBankAccount}
           showColour={showColour}
           showDc={showDc}
+          codeHeading={classificationHeading(purchase.items, billingSettings?.layout.classificationHeading)}
           showPo={showPo}
           showSize={showSize}
           showJobNo={billingSettings?.customise.quotationCustomJobNo === true}
@@ -156,6 +158,7 @@ function PurchasePrintPage({
   bankAccount,
   showColour,
   showDc,
+  codeHeading,
   showPo,
   showSize,
   showJobNo,
@@ -174,6 +177,7 @@ function PurchasePrintPage({
   bankAccount: CompanyRecord["bankAccounts"][number] | null;
   showColour: boolean;
   showDc: boolean;
+  codeHeading: string;
   showPo: boolean;
   showSize: boolean;
   showJobNo: boolean;
@@ -190,7 +194,7 @@ function PurchasePrintPage({
     ...(showPo ? ["PO"] : []),
     ...(showDc ? ["DC"] : []),
     "Particulars",
-    classificationHeading(purchase.items),
+    codeHeading,
     "Qty",
     "Rate",
     "Taxable",
@@ -443,7 +447,7 @@ function PurchasePrintItemRow({
           <div className="pl-2 text-[9px] leading-[10px]">{variantParticulars}</div>
         ) : null}
       </td>
-      <td className="border-r border-slate-300 px-1 text-center">{formatClassificationCode(item.hsnCode, item.productTypeName) || "-"}</td>
+      <td className="border-r border-slate-300 px-1 text-center">{item.hsnCode?.trim() || "-"}</td>
       <td className="border-r border-slate-300 px-1 text-center">{item.quantity}</td>
       <td className="border-r border-slate-300 px-1 text-right">{money(item.rate)}</td>
       <td className="border-r border-slate-300 px-1 text-right">{money(item.taxableAmount)}</td>

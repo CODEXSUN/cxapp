@@ -41,7 +41,7 @@ const documents: Array<{ key: BillingDocumentKind; label: string; note: string }
   }
 ];
 
-const switches: Array<{ key: keyof BillingDocumentLayoutSettings; label: string }> = [
+const switches: Array<{ key: Exclude<keyof BillingDocumentLayoutSettings, "classificationHeading">; label: string }> = [
   { key: "usePo", label: "PO" },
   { key: "useDc", label: "DC" },
   { key: "useColour", label: "Colour" },
@@ -59,7 +59,7 @@ const termsDocuments: Array<{ key: BillingTermsDocumentKind; label: string }> = 
   { key: "exportSales", label: "Export sale terms" }
 ];
 
-function switchNote(key: keyof BillingDocumentLayoutSettings, label: string) {
+function switchNote(key: Exclude<keyof BillingDocumentLayoutSettings, "classificationHeading">, label: string) {
   if (key === "showDiscount") return "Show line discounts by default on new quotations without GST.";
   return key === "useWorkOrder"
     ? "Show Work order controls in quotation, sales, purchase, receipt, and payment."
@@ -193,6 +193,21 @@ export function BillingSettingsWorkspace() {
                   }
                 />
               </div>
+            </div>
+            <div className="rounded-md border border-border/70 bg-background p-4">
+              <div className="mb-2 text-sm font-semibold">Classification heading</div>
+              <WorkspaceSelect
+                ariaLabel="Classification heading"
+                value={form.layout.classificationHeading}
+                options={[
+                  { label: "By product type", value: "auto" },
+                  { label: "HSN", value: "HSN" },
+                  { label: "SAC", value: "SAC" }
+                ]}
+                onValueChange={(value) => patchLayout({
+                  classificationHeading: value as BillingDocumentLayoutSettings["classificationHeading"]
+                })}
+              />
             </div>
             <div className="space-y-3">
               {switches.map((item) => (

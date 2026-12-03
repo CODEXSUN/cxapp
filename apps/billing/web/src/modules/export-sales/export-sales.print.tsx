@@ -1,4 +1,5 @@
-import { classificationHeading, formatClassificationCode } from "../../shared/classification-code";
+import "../../shared/document/billing-paper.css";
+import { classificationHeading } from "../../shared/classification-code";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { WorkspacePrintSheet } from "@cxapp/ui/workspace/print";
@@ -169,7 +170,7 @@ export function ExportSalePrintDocument({
   const terms = resolveBillingPrintTerms(billingSettings, "exportSales", exportSale.terms);
 
   return (
-    <WorkspacePrintSheet className="billing-print-document">
+    <WorkspacePrintSheet className="billing-print-document billing-paper">
       {pages.map((items, pageIndex) => (
         <ExportSalePrintPage
           key={`exportSale-print-page-${pageIndex}`}
@@ -186,6 +187,7 @@ export function ExportSalePrintDocument({
           shippingAddress={shippingAddress}
           showColour={showColour}
           showDc={showDc}
+          codeHeading={classificationHeading(exportSale.items, billingSettings?.layout.classificationHeading)}
           showPo={showPo}
           showSize={showSize}
           terms={terms}
@@ -210,6 +212,7 @@ function ExportSalePrintPage({
   shippingAddress,
   showColour,
   showDc,
+  codeHeading,
   showPo,
   showSize,
   terms,
@@ -228,6 +231,7 @@ function ExportSalePrintPage({
   shippingAddress: { address: string; state: string };
   showColour: boolean;
   showDc: boolean;
+  codeHeading: string;
   showPo: boolean;
   showSize: boolean;
   terms: string;
@@ -242,7 +246,7 @@ function ExportSalePrintPage({
     ...(showPo ? ["PO"] : []),
     ...(showDc ? ["DC"] : []),
     "Particulars",
-    classificationHeading(exportSale.items),
+    codeHeading,
     "Qty",
     "Rate",
     "Taxable",
@@ -491,7 +495,7 @@ function ExportSalePrintItemRow({
         ) : null}
       </td>
       <td className="whitespace-nowrap border-r border-slate-300 px-1 text-center">
-        {formatClassificationCode(item.hsnCode, item.productTypeName)}
+        {item.hsnCode?.trim()}
       </td>
       <td className="border-r border-slate-300 px-1 text-center">{item.quantity}</td>
       <td className="border-r border-slate-300 px-1 text-right">{money(item.rate)}</td>

@@ -1,0 +1,31 @@
+/* One print point at full scale, shared by previews and paper copies. */
+.billing-paper {
+  --billing-paper-step: 1pt;
+}
+.billing-paper .text-\[9px\] {
+  font-size: calc(9px + var(--billing-paper-step));
+}
+.billing-paper .text-\[10px\] {
+  font-size: calc(10px + var(--billing-paper-step));
+}
+.billing-paper .text-\[11px\] {
+  font-size: calc(11px + var(--billing-paper-step));
+}
+.billing-paper .leading-\[10px\] {
+  line-height: calc(10px + var(--billing-paper-step));
+}
+.billing-paper .leading-\[11px\] {
+  line-height: calc(11px + var(--billing-paper-step));
+}
+.billing-paper .leading-3 {
+  line-height: calc(0.75rem + var(--billing-paper-step));
+}
+.billing-paper-voucher {
+  font-size: calc(1rem + var(--billing-paper-step));
+}
+.billing-paper-voucher .text-sm {
+  font-size: calc(0.875rem + var(--billing-paper-step));
+}
+.billing-paper-voucher .text-lg {
+  font-size: calc(1.125rem + var(--billing-paper-step));
+}

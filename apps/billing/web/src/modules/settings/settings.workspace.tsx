@@ -23,7 +23,7 @@ import {
 } from "./settings.types";
 
 const layoutSwitches: Array<{
-  key: keyof BillingDocumentLayoutSettings;
+  key: Exclude<keyof BillingDocumentLayoutSettings, "classificationHeading">;
   label: string;
   note: string;
 }> = [

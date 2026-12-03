@@ -1,8 +1,10 @@
+import "../../shared/document/billing-paper.css";
+import { WorkspacePrintSheet } from "@cxapp/ui/workspace/print";
 import { BillingDocumentHeader } from "../settings";
 import type { Payment } from "./payment.types";
 export function PaymentPrint({ payment }: { payment: Payment }) {
   return (
-    <div className="payment-print mx-auto max-w-[800px] border border-slate-300 bg-white text-slate-900 print:border-0">
+    <WorkspacePrintSheet className="billing-print-document billing-paper billing-paper-voucher payment-print mx-auto max-w-[800px] border border-slate-300 bg-white text-slate-900 print:border-0">
       <BillingDocumentHeader documentMeta={payment.paymentNumber} documentTitle="Payment Voucher" />
       <div className="grid grid-cols-2 gap-6 border-b border-slate-300 px-8 py-5 text-sm">
         <p>
@@ -44,7 +46,7 @@ export function PaymentPrint({ payment }: { payment: Payment }) {
         <span>Received by</span>
         <span>Authorised signatory</span>
       </div>
-    </div>
+    </WorkspacePrintSheet>
   );
 }
 function money(value: number) {
